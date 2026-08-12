@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe final — Leyes empíricas de los gases</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root{
+  --bg:#eef2f3;--panel:#fff;--ink:#101828;--muted:#5f6b7a;--edge:#d8dee8;
+  --accent:#6A1B9A;--accent-dark:#4A148C;--navy:#071f3d;--gold:#f3d58a;
+  --ok:#2e7d32;--ok-bg:#ecfdf3;--warn:#ef6c00;--warn-bg:#fff7ed;--bad:#c62828;--bad-bg:#fef2f2;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at top left,rgba(106,27,154,.09),transparent 32%),
+             linear-gradient(135deg,#eef2f3,#f8fafc)}
+.wrap{padding:18px;display:flex;justify-content:center}
+.card{width:min(1080px,96vw);background:var(--panel);border:1px solid var(--edge);
+  border-radius:20px;box-shadow:0 16px 40px rgba(15,23,42,.14);overflow:hidden}
+
+.header{display:grid;grid-template-columns:140px minmax(0,1fr) 84px;align-items:center;gap:14px;
+  padding:15px 22px;background:linear-gradient(90deg,#fff,#f8fafc);border-bottom:1px solid var(--edge)}
+.header img.left{max-width:100%;max-height:48px;object-fit:contain}
+.header img.right{width:64px;height:64px;border-radius:50%;object-fit:contain;justify-self:end;
+  box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.head-text{text-align:center}
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;background:#ede9fe;color:#4c1d95;
+  border:1px solid #ddd6fe;font-size:11px;font-weight:bold}
+.head-text h1{margin:8px 0 3px;color:var(--navy);font-size:clamp(19px,2.4vw,26px)}
+.head-text p{margin:0;color:var(--accent-dark);font-size:13px;font-weight:bold}
+
+.body{padding:22px 26px 10px}
+.lead{margin:0 0 18px;font-size:15px;line-height:1.6;color:#344054}
+
+h2{margin:24px 0 10px;color:var(--navy);font-size:18px;border-left:5px solid var(--accent);padding-left:10px}
+h3{margin:14px 0 6px;color:var(--accent-dark);font-size:14px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted);font-weight:bold}
+.field input,.field textarea{padding:10px;border:1px solid var(--edge);border-radius:9px;font:inherit}
+.field textarea{min-height:96px;resize:vertical}
+.wordcount{font-size:11px;color:var(--muted);margin-top:2px}
+
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 14px}
+th,td{border:1px solid var(--edge);padding:7px 9px;text-align:center}
+th{background:#f3e8ff;color:var(--accent-dark);font-size:12px}
+td.l,th.l{text-align:left}
+
+.status{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:bold}
+.status.ok{background:#dcfce7;color:#166534}
+.status.warn{background:#ffedd5;color:#9a3412}
+
+.block{border:1px solid var(--edge);border-radius:12px;background:#f8fafc;padding:13px 15px;margin-bottom:12px}
+.block b{color:var(--accent-dark)}
+.block .txt{font-size:13px;line-height:1.6;color:#344054;margin-top:6px;white-space:pre-wrap}
+
+.total{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:#fff;margin-top:10px}
+.total .num{font-size:34px;font-weight:bold;color:var(--accent-dark)}
+.total .lbl{font-size:12px;color:var(--muted)}
+
+.msg{display:none;margin:12px 0;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.6}
+.msg.show{display:block}
+.msg.err{background:var(--bad-bg);border:1px solid #fecaca;color:#991b1b}
+.msg.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+
+.cta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:16px 26px 22px}
+.hint{color:var(--muted);font-size:13px;max-width:560px;line-height:1.5}
+.btn{border:none;border-radius:12px;padding:13px 22px;background:var(--accent);color:#fff;
+  font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 8px 18px rgba(106,27,154,.24)}
+.btn:hover{background:var(--accent-dark)}
+.btn:disabled{background:#c4c9d2;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;box-shadow:none}
+
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:13px 24px;background:linear-gradient(90deg,var(--navy),#12335f);color:#fff;font-size:12px}
+.footer strong{color:var(--gold)}
+
+@media print{
+  body{background:#fff}
+  .wrap{padding:0}
+  .card{box-shadow:none;border:none;width:100%}
+  .cta-row,.footer,.msg{display:none !important}
+  .field input,.field textarea{border:none;padding:0}
+  h2{page-break-after:avoid}
+  table{page-break-inside:avoid}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <main class="card">
+
+    <header class="header">
+      <img class="left" src="logosalesiana.png" alt="Fundación Universitaria Salesiana">
+      <div class="head-text">
+        <span class="tag">Módulo 16</span>
+        <h1>Informe final de la práctica</h1>
+        <p>Leyes empíricas de los gases — Química General</p>
+      </div>
+      <img class="right" src="ESE.png" alt="ESE — Entlein-Schutzvogel Educative">
+    </header>
+
+    <section class="body">
+      <p class="lead">
+        Este informe recupera automáticamente todo lo que usted registró durante la práctica.
+        Complete los análisis y conclusiones, guarde y genere el PDF para entregarlo.
+      </p>
+
+      <h2>1. Identificación</h2>
+      <div class="grid">
+        <div class="field"><label for="estudiante">Estudiante</label><input type="text" id="estudiante"></div>
+        <div class="field"><label for="codigo">Código</label><input type="text" id="codigo"></div>
+        <div class="field"><label for="grupo">Grupo</label><input type="text" id="grupo"></div>
+        <div class="field"><label for="curso">Curso</label><input type="text" id="curso" value="Química General"></div>
+        <div class="field"><label for="fecha">Fecha</label><input type="date" id="fecha"></div>
+        <div class="field"><label for="titulo">Título de la práctica</label>
+          <input type="text" id="titulo" value="Determinación experimental de las leyes empíricas de los gases"></div>
+      </div>
+
+      <h2>2. Estado de los registros recuperados</h2>
+      <table>
+        <thead>
+          <tr><th class="l">Módulo</th><th>Estado</th><th class="l">Datos recuperados</th></tr>
+        </thead>
+        <tbody id="statusBody"></tbody>
+      </table>
+
+      <h2>3. Resultados experimentales</h2>
+      <table>
+        <thead>
+          <tr>
+            <th class="l">Caso</th><th>Ley</th><th>Puntos</th>
+            <th>Constante promedio</th><th>CV %</th><th>Relación</th><th>Puntaje</th>
+          </tr>
+        </thead>
+        <tbody id="dataBody"></tbody>
+      </table>
+
+      <div id="tablas"></div>
+
+      <h2>4. Análisis</h2>
+
+      <div class="field">
+        <label for="a1">4.1 Análisis del caso del ventilador (ley de Boyle)</label>
+        <textarea id="a1" placeholder="Describa la tendencia observada, la constante obtenida y la implicación clínica (mínimo 40 palabras)."></textarea>
+        <div class="wordcount" data-for="a1">0 palabras</div>
+      </div>
+
+      <div class="field">
+        <label for="a2">4.2 Análisis de los casos térmicos (leyes de Gay-Lussac y Charles)</label>
+        <textarea id="a2" placeholder="Compare ambos casos: en uno responde la presión y en el otro el volumen. Explique por qué (mínimo 40 palabras)."></textarea>
+        <div class="wordcount" data-for="a2">0 palabras</div>
+      </div>
+
+      <div class="field">
+        <label for="a3">4.3 Análisis del ensayo gasométrico (ley de Avogadro)</label>
+        <textarea id="a3" placeholder="Interprete el significado del volumen molar obtenido y su uso en control de calidad (mínimo 40 palabras)."></textarea>
+        <div class="wordcount" data-for="a3">0 palabras</div>
+      </div>
+
+      <div class="field">
+        <label for="errores">4.4 Fuentes de error y limitaciones del modelo</label>
+        <textarea id="errores" placeholder="Comente la dispersión de sus constantes (CV %) y las limitaciones del modelo de gas ideal (mínimo 40 palabras)."></textarea>
+        <div class="wordcount" data-for="errores">0 palabras</div>
+      </div>
+
+      <h2>5. Conclusiones</h2>
+      <div class="field">
+        <label for="conclusiones">Escriba al menos tres conclusiones derivadas de sus datos</label>
+        <textarea id="conclusiones" style="min-height:130px"
+          placeholder="Cada conclusión debe responder a un dato concreto, no a una definición de libro (mínimo 60 palabras)."></textarea>
+        <div class="wordcount" data-for="conclusiones">0 palabras</div>
+      </div>
+
+      <h2>6. Desempeño global</h2>
+      <div class="total">
+        <div>
+          <div class="lbl">Puntaje acumulado de la práctica</div>
+          <div class="num" id="totalNum">— / 500</div>
+        </div>
+        <div class="lbl" id="totalDetail" style="max-width:520px;line-height:1.6"></div>
+      </div>
+
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div class="cta-row">
+      <div class="hint" id="hint">Complete los análisis y las conclusiones para habilitar la generación del informe.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" type="button" id="saveBtn">Guardar borrador</button>
+        <button class="btn" type="button" id="genBtn" disabled>Generar informe (PDF)</button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div><strong>ESE — Entlein-Schutzvogel Educative</strong></div>
+      <div>Diseño y desarrollo: Sergio Andrés Patiño Martínez</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const MODULE_ID = "15-informe-final";
+const STORE_KEY = "lab2_informe_final";
+
+const KEYS = {
+  identity:"lab2_identificacion",
+  prelab:"lab2_prelaboratorio_actual",
+  boyle:"lab2_boyle",
+  gaylussac:"lab2_gaylussac",
+  charles:"lab2_charles",
+  avogadro:"lab2_avogadro",
+  cuestionario:"lab2_cuestionario"
+};
+
+const CASOS = [
+  {key:"boyle",     caso:"Ventilador artificial", ley:"Boyle",
+   cols:["P (mmHg)","V (L)","P · V"],       campos:["P","V"]},
+  {key:"gaylussac", caso:"Autoclave",            ley:"Gay-Lussac",
+   cols:["T (°C)","T (K)","P (mmHg)","P / T"], campos:["Tc","Tk","P"]},
+  {key:"charles",   caso:"Cámara de estabilidad", ley:"Charles",
+   cols:["T (°C)","T (K)","V (mL)","V / T"],  campos:["Tc","Tk","V"]},
+  {key:"avogadro",  caso:"Ensayo gasométrico",    ley:"Avogadro",
+   cols:["n (mol)","V (mL)","V / n"],        campos:["n","V"]}
+];
+
+const el = id => document.getElementById(id);
+const val = id => el(id).value.trim();
+
+function safeParse(v){ try{ return JSON.parse(v); }catch(e){ return null; } }
+function esc(s){ return String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+function palabras(t){ return t.trim().split(/\s+/).filter(Boolean).length; }
+
+const R = {};
+Object.keys(KEYS).forEach(k => R[k] = safeParse(localStorage.getItem(KEYS[k])));
+
+/* ---------- identificación ---------- */
+const ident = R.identity || (R.prelab && R.prelab.identificacion) || {};
+el("estudiante").value = ident.nombre || "";
+el("codigo").value = ident.codigo || "";
+el("grupo").value = ident.grupo || "";
+el("fecha").value = new Date().toISOString().slice(0,10);
+
+/* ---------- estado de registros ---------- */
+const filasEstado = [
+  {n:"Prelaboratorio", r:R.prelab, txt:r =>
+     "Intento " + (r.intento ?? "—") + " · desempeño inicial " + (r.puntajeGlobal ?? "—") + " %"},
+  {n:"Caso 1 — Ventilador (Boyle)", r:R.boyle, txt:r =>
+     r.datos.length + " puntos · P·V = " + r.constante.promedio + " " + r.constante.unidad},
+  {n:"Caso 2 — Autoclave (Gay-Lussac)", r:R.gaylussac, txt:r =>
+     r.datos.length + " puntos · P/T = " + r.constante.promedio + " " + r.constante.unidad},
+  {n:"Caso 3 — Estabilidad (Charles)", r:R.charles, txt:r =>
+     r.datos.length + " puntos · V/T = " + r.constante.promedio + " " + r.constante.unidad},
+  {n:"Caso 4 — Gasometría (Avogadro)", r:R.avogadro, txt:r =>
+     r.datos.length + " puntos · V/n = " + r.constante.promedio + " " + r.constante.unidad},
+  {n:"Cuestionario integrador", r:R.cuestionario, txt:r =>
+     "Puntaje " + r.evaluacion.total + " / 100"}
+];
+
+el("statusBody").innerHTML = filasEstado.map(f=>{
+  const ok = Boolean(f.r);
+  return '<tr><td class="l">' + f.n + '</td>' +
+    '<td><span class="status ' + (ok?"ok":"warn") + '">' + (ok?"Disponible":"No disponible") + '</span></td>' +
+    '<td class="l">' + (ok ? esc(f.txt(f.r)) : "Sin registro en este navegador") + '</td></tr>';
+}).join("");
+
+/* ---------- resultados ---------- */
+el("dataBody").innerHTML = CASOS.map(c=>{
+  const r = R[c.key];
+  if(!r) return '<tr><td class="l">'+c.caso+'</td><td>'+c.ley+
+    '</td><td colspan="5" style="color:#9a3412">Sin registro</td></tr>';
+  return '<tr><td class="l">'+c.caso+'</td><td>'+c.ley+'</td><td>'+r.datos.length+'</td>' +
+    '<td>'+r.constante.promedio+' '+r.constante.unidad+'</td>' +
+    '<td>'+r.constante.cv+' %</td>' +
+    '<td>'+esc(r.respuestas.relacion)+'</td>' +
+    '<td>'+r.evaluacion.total+' / 100</td></tr>';
+}).join("");
+
+/* ---------- tablas de datos crudos ---------- */
+el("tablas").innerHTML = CASOS.map(c=>{
+  const r = R[c.key];
+  if(!r || !r.datos.length) return "";
+
+  const filas = r.datos.map(d=>{
+    const celdas = c.campos.map(f => "<td>" + (typeof d[f] === "number" ? d[f] : "—") + "</td>").join("");
+    let k;
+    if(c.key === "boyle")          k = d.P * d.V;
+    else if(c.key === "gaylussac") k = d.P / d.Tk;
+    else if(c.key === "charles")   k = d.V / d.Tk;
+    else                           k = d.V / d.n;
+    return "<tr>" + celdas + "<td>" + k.toFixed(4) + "</td></tr>";
+  }).join("");
+
+  return '<h3>Datos registrados — ' + c.caso + ' (ley de ' + c.ley + ')</h3>' +
+    '<table><thead><tr>' + c.cols.map(x=>"<th>"+x+"</th>").join("") + '</tr></thead>' +
+    '<tbody>' + filas + '</tbody></table>' +
+    '<div class="block"><b>Justificación del estudiante:</b>' +
+    '<div class="txt">' + esc(r.respuestas.justificacion || "Sin justificación registrada.") + '</div></div>';
+}).join("");
+
+/* ---------- puntaje global ---------- */
+(function totales(){
+  const partes = [];
+  let suma = 0, max = 0;
+
+  CASOS.forEach(c=>{
+    max += 100;
+    if(R[c.key]){
+      suma += R[c.key].evaluacion.total;
+      partes.push(c.ley + ": " + R[c.key].evaluacion.total);
+    }else{
+      partes.push(c.ley + ": sin registro");
+    }
+  });
+
+  max += 100;
+  if(R.cuestionario){
+    suma += R.cuestionario.evaluacion.total;
+    partes.push("Cuestionario: " + R.cuestionario.evaluacion.total);
+  }else{
+    partes.push("Cuestionario: sin registro");
+  }
+
+  el("totalNum").textContent = suma + " / " + max;
+  el("totalDetail").innerHTML = partes.join(" · ") +
+    "<br>Equivalente porcentual: <strong>" + Math.round(suma/max*100) + " %</strong>";
+})();
+
+/* ---------- validación y guardado ---------- */
+const TEXTOS = [
+  {id:"a1", min:40, nombre:"4.1 Análisis del ventilador"},
+  {id:"a2", min:40, nombre:"4.2 Análisis de los casos térmicos"},
+  {id:"a3", min:40, nombre:"4.3 Análisis del ensayo gasométrico"},
+  {id:"errores", min:40, nombre:"4.4 Fuentes de error"},
+  {id:"conclusiones", min:60, nombre:"5. Conclusiones"}
+];
+
+function actualizarContadores(){
+  TEXTOS.forEach(t=>{
+    const c = document.querySelector('[data-for="'+t.id+'"]');
+    const n = palabras(el(t.id).value);
+    c.textContent = n + " palabras (mínimo " + t.min + ")";
+    c.style.color = n >= t.min ? "var(--ok)" : "var(--muted)";
+  });
+}
+
+function faltante(){
+  if(val("estudiante").length < 3) return "registrar el nombre del estudiante.";
+  if(!val("fecha")) return "registrar la fecha.";
+  for(const t of TEXTOS){
+    if(palabras(el(t.id).value) < t.min){
+      return "desarrollar el apartado «" + t.nombre + "» con al menos " + t.min + " palabras.";
+    }
+  }
+  return null;
+}
+
+function estado(){
+  actualizarContadores();
+  const f = faltante();
+  el("genBtn").disabled = Boolean(f);
+  el("hint").textContent = f
+    ? "Para generar el informe falta " + f
+    : "El informe está completo. Al generar se abrirá el diálogo de impresión: elija «Guardar como PDF».";
+}
+
+TEXTOS.forEach(t => el(t.id).addEventListener("input", estado));
+["estudiante","codigo","grupo","curso","fecha","titulo"].forEach(id =>
+  el(id).addEventListener("input", estado));
+
+function datosInforme(generado){
+  return {
+    moduleId: MODULE_ID,
+    estudiante: val("estudiante"),
+    codigo: val("codigo"),
+    grupo: val("grupo"),
+    curso: val("curso"),
+    fecha: val("fecha"),
+    titulo: val("titulo"),
+    analisisBoyle: val("a1"),
+    analisisTermicos: val("a2"),
+    analisisAvogadro: val("a3"),
+    errores: val("errores"),
+    conclusiones: val("conclusiones"),
+    registros: R,
+    informeGenerado: generado,
+    fechaGuardado: new Date().toISOString()
+  };
+}
+
+function guardar(generado){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(datosInforme(generado)));
+    return true;
+  }catch(error){
+    console.warn("No fue posible guardar el informe.", error);
+    return false;
+  }
+}
+
+el("saveBtn").addEventListener("click", ()=>{
+  const ok = guardar(false);
+  const m = el("msg");
+  m.className = "msg show " + (ok ? "ok" : "err");
+  m.textContent = ok
+    ? "Borrador guardado en este navegador. Puede continuar más tarde desde el mismo equipo."
+    : "No fue posible guardar el borrador en este navegador.";
+});
+
+el("genBtn").addEventListener("click", ()=>{
+  guardar(true);
+
+  try{
+    localStorage.setItem("lab2_bridge_"+MODULE_ID,
+      JSON.stringify({completado:true, fecha:new Date().toISOString()}));
+  }catch(error){}
+
+  const m = el("msg");
+  m.className = "msg show ok";
+  m.textContent = "Informe generado. En el diálogo de impresión elija «Guardar como PDF».";
+
+  window.print();
+
+  setTimeout(()=>{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:"MODULE_COMPLETED", moduleId:MODULE_ID}, "*");
+    }
+  }, 800);
+});
+
+/* ---------- recuperación del borrador ---------- */
+(function restaurar(){
+  const g = safeParse(localStorage.getItem(STORE_KEY));
+  if(!g) { estado(); return; }
+
+  const mapa = {
+    estudiante:"estudiante", codigo:"codigo", grupo:"grupo", curso:"curso",
+    fecha:"fecha", titulo:"titulo", analisisBoyle:"a1", analisisTermicos:"a2",
+    analisisAvogadro:"a3", errores:"errores", conclusiones:"conclusiones"
+  };
+
+  Object.entries(mapa).forEach(([k,id])=>{
+    if(g[k] !== undefined && g[k] !== "") el(id).value = g[k];
+  });
+
+  estado();
+})();
+
+estado();
+</script>
+</body>
+</html>

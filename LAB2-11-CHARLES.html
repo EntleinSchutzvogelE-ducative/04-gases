@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Charles — Leyes empíricas de los gases</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root{
+  --bg:#eef2f3;--panel:#fff;--ink:#101828;--muted:#5f6b7a;--edge:#d8dee8;
+  --accent:#6A1B9A;--accent-dark:#4A148C;--navy:#071f3d;--gold:#f3d58a;
+  --ok:#2e7d32;--ok-bg:#ecfdf3;--warn:#ef6c00;--warn-bg:#fff7ed;--bad:#c62828;--bad-bg:#fef2f2;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at top left,rgba(106,27,154,.09),transparent 32%),
+             linear-gradient(135deg,#eef2f3,#f8fafc)}
+.wrap{padding:16px;display:flex;justify-content:center}
+.card{width:min(1180px,97vw);background:var(--panel);border:1px solid var(--edge);
+  border-radius:20px;box-shadow:0 16px 40px rgba(15,23,42,.14);overflow:hidden}
+
+.header{display:grid;grid-template-columns:140px minmax(0,1fr) 84px;align-items:center;gap:14px;
+  padding:14px 22px;background:linear-gradient(90deg,#fff,#f8fafc);border-bottom:1px solid var(--edge)}
+.header img.left{max-width:100%;max-height:48px;object-fit:contain}
+.header img.right{width:64px;height:64px;border-radius:50%;object-fit:contain;justify-self:end;
+  box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.head-text{text-align:center}
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;background:#ede9fe;color:#4c1d95;
+  border:1px solid #ddd6fe;font-size:11px;font-weight:bold}
+.head-text h1{margin:8px 0 3px;color:var(--navy);font-size:clamp(19px,2.4vw,26px);line-height:1.15}
+.head-text p{margin:0;color:var(--accent-dark);font-size:13px;font-weight:bold}
+
+.body{padding:18px 22px 8px}
+.columns{display:grid;grid-template-columns:520px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1080px){.columns{grid-template-columns:1fr}}
+
+.pane{border:1px solid var(--edge);border-radius:16px;background:#f8fafc;padding:14px}
+.pane h3{margin:0 0 10px;color:var(--navy);font-size:16px}
+
+#simCanvas{display:block;margin:0 auto;background:#fff;border:1px solid var(--edge);border-radius:12px;
+  max-width:100%}
+
+.slider-row{margin-top:12px;text-align:center}
+.slider-row label{display:block;font-size:13px;color:var(--accent-dark);font-weight:bold;margin-bottom:6px}
+.slider-row input[type=range]{width:92%;accent-color:var(--accent)}
+.readout{margin-top:8px;font-size:13px;color:var(--navy)}
+.readout b{color:var(--accent-dark)}
+.tip{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+
+.form-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;color:var(--muted);font-weight:bold}
+.field input{width:118px;padding:8px;border:1px solid var(--edge);border-radius:8px;font:inherit}
+.field input[readonly]{background:#eef2f6;color:var(--muted)}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:bold;cursor:pointer;
+  background:var(--accent);color:#fff}
+.btn:hover{background:var(--accent-dark)}
+.btn.ghost{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+.btn:disabled{background:#c4c9d2;color:#fff;cursor:not-allowed;border-color:transparent}
+
+.msg{display:none;margin:8px 0;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5}
+.msg.show{display:block}
+.msg.err{background:var(--bad-bg);border:1px solid #fecaca;color:#991b1b}
+.msg.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+.msg.warn{background:var(--warn-bg);border:1px solid #fed7aa;color:#9a3412}
+
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}
+th,td{border:1px solid var(--edge);padding:6px 8px;text-align:center}
+th{background:#f3e8ff;color:var(--accent-dark);font-size:12px}
+tbody tr:nth-child(even){background:#fbfcfe}
+.del{border:none;background:transparent;color:var(--bad);cursor:pointer;font-weight:bold;font-size:14px}
+
+.counter{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;
+  font-size:12px;color:var(--muted);flex-wrap:wrap}
+.chip{padding:4px 10px;border-radius:999px;background:#eef2f6;font-weight:bold;color:var(--navy)}
+.chip.ok{background:#dcfce7;color:#166534}
+.chip.warn{background:#ffedd5;color:#9a3412}
+
+#chartCanvas{display:block;width:100%;max-width:520px;margin:12px auto 0;background:#fff;
+  border:1px solid var(--edge);border-radius:12px}
+
+.stats{margin-top:12px;padding:12px;border:1px dashed var(--edge);border-radius:12px;background:#fff;
+  font-size:13px;line-height:1.6}
+.stats b{color:var(--accent-dark)}
+
+.analysis{margin-top:20px;border:1px solid var(--edge);border-radius:16px;background:#fff;padding:18px 20px}
+.analysis.locked{opacity:.5;pointer-events:none}
+.analysis h2{margin:0 0 6px;color:var(--navy);font-size:19px;border-left:5px solid var(--accent);padding-left:10px}
+.analysis .sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+.q{margin:0 0 18px;padding:14px 16px;border:1px solid var(--edge);border-radius:12px;background:#f8fafc}
+.q > p{margin:0 0 10px;font-size:14px;color:#344054;line-height:1.55;font-weight:bold}
+.opt{display:block;margin:6px 0;padding:9px 12px;border:1px solid var(--edge);border-radius:10px;
+  background:#fff;font-size:13px;cursor:pointer}
+.opt:hover{border-color:#c084fc}
+.opt input{margin-right:8px}
+.q input[type=number]{width:180px;padding:9px;border:1px solid var(--edge);border-radius:8px;font:inherit}
+.q .unit{margin-left:8px;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:96px;padding:10px;border:1px solid var(--edge);border-radius:10px;
+  font:inherit;resize:vertical}
+.wordcount{font-size:11px;color:var(--muted);margin-top:4px}
+
+.cta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:16px 22px 22px}
+.hint{color:var(--muted);font-size:13px;max-width:640px;line-height:1.5}
+
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:13px 24px;background:linear-gradient(90deg,var(--navy),#12335f);color:#fff;font-size:12px}
+.footer strong{color:var(--gold)}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <main class="card">
+
+    <header class="header">
+      <img class="left" src="logosalesiana.png" alt="Fundación Universitaria Salesiana">
+      <div class="head-text">
+        <span class="tag">Módulo 12 · Caso 3</span>
+        <h1>Cámara de estabilidad: volumen y temperatura</h1>
+        <p>Ley de Charles — presión y cantidad de gas constantes</p>
+      </div>
+      <img class="right" src="ESE.png" alt="ESE — Entlein-Schutzvogel Educative">
+    </header>
+
+    <section class="body">
+      <div class="columns">
+
+        <!-- ================= SIMULADOR ================= -->
+        <div class="pane">
+          <h3>Bolsa flexible con aire residual</h3>
+          <canvas id="simCanvas" width="480" height="470"></canvas>
+
+          <div class="slider-row">
+            <label for="ctrl">Temperatura de la cámara (°C)</label>
+            <input type="range" id="ctrl" min="5" max="60" step="1" value="5">
+            <div class="readout" id="readout"></div>
+          </div>
+
+          <p class="tip">Aumente la temperatura y observe cómo se dilata el aire residual de la bolsa. La presión no cambia porque el envase es flexible. Registre la temperatura en °C y el volumen que marca el dilatómetro.</p>
+        </div>
+
+        <!-- ================= REGISTRO ================= -->
+        <div class="pane">
+          <h3>Registro de datos</h3>
+
+          <div class="form-row">
+            <div class="field"><label for="inTc">T (°C)</label><input type="number" id="inTc" step="0.1"></div>
+            <div class="field"><label for="inTk">T (K)</label><input type="number" id="inTk" step="0.01" readonly></div>
+            <div class="field"><label for="inV">V (mL)</label><input type="number" id="inV" step="0.01"></div>
+
+            <button class="btn" type="button" id="addBtn">Añadir</button>
+            <button class="btn ghost" type="button" id="clearBtn">Borrar todo</button>
+          </div>
+
+          <div class="msg" id="msg"></div>
+
+          <table>
+            <thead><tr><th>T (°C)</th><th>T (K)</th><th>V (mL)</th><th>V / T</th><th></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+
+          <div class="counter">
+            <span>Puntos registrados: <span class="chip" id="chipCount">0 / 8</span></span>
+            <span>Cobertura del rango: <span class="chip" id="chipSpan">0 %</span></span>
+          </div>
+
+          <canvas id="chartCanvas" width="520" height="330"></canvas>
+
+          <div class="stats" id="stats">
+            Registre al menos 8 puntos para calcular la constante del sistema.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= ANÁLISIS ================= -->
+      <section class="analysis locked" id="analysis">
+        <h2>Análisis de resultados</h2>
+        <p class="sub" id="analysisSub">
+          Esta sección se habilita cuando complete el registro de datos.
+        </p>
+
+        <div class="q">
+          <p>1. Observando la nube de puntos, ¿qué tipo de relación existe entre las dos variables?</p>
+          <label class="opt"><input type="radio" name="q1" value="directa"> Directa: al aumentar una, la otra aumenta en la misma proporción.</label>
+          <label class="opt"><input type="radio" name="q1" value="inversa"> Inversa: al aumentar una, la otra disminuye en la misma proporción.</label>
+          <label class="opt"><input type="radio" name="q1" value="ninguna"> No hay relación entre las dos variables.</label>
+        </div>
+
+        <div class="q">
+          <p>2. ¿Cuál de estas operaciones se mantiene aproximadamente constante en su tabla?</p>
+          <label class="opt"><input type="radio" name="q2" value="VxT"> El <strong>producto</strong> V · T</label>
+          <label class="opt"><input type="radio" name="q2" value="VdT"> El <strong>cociente</strong> V / T (con T en Kelvin)</label>
+          <label class="opt"><input type="radio" name="q2" value="TdV"> El <strong>cociente</strong> T / V</label>
+          <label class="opt"><input type="radio" name="q2" value="VmT"> La <strong>diferencia</strong> V − T</label>
+
+        </div>
+
+        <div class="q">
+          <p>3. Durante el transporte sin refrigeración la bolsa alcanza <strong>45 °C</strong>. Con la constante que obtuvo, ¿qué volumen ocupará el aire residual a esa temperatura?</p>
+          <input type="number" id="q3" step="any" placeholder="Escriba el valor">
+          <span class="unit">mililitros (mL)</span>
+        </div>
+
+        <div class="q">
+          <p>4. Compare el volumen que predijo con el espacio de cabeza declarado por el fabricante (24,00 mL) y decida si el envase resiste el transporte. Cite al menos dos filas de su tabla en la explicación.</p>
+          <textarea id="q4" placeholder="Cite valores concretos de su tabla (mínimo 40 palabras)."></textarea>
+          <div class="wordcount" id="wc">0 palabras</div>
+        </div>
+
+        <div class="msg" id="feedback"></div>
+      </section>
+    </section>
+
+    <div class="cta-row">
+      <div class="hint" id="hint">Complete el registro y el análisis para habilitar el avance.</div>
+      <button class="btn" type="button" id="nextBtn" disabled>Guardar y continuar</button>
+    </div>
+
+    <footer class="footer">
+      <div><strong>ESE — Entlein-Schutzvogel Educative</strong></div>
+      <div>Diseño y desarrollo: Sergio Andrés Patiño Martínez</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIGURACIÓN DEL MÓDULO
+========================================================= */
+const MODULE_ID = "11-charles";
+const NEXT_MODULE = "LAB2-12-CONTEXTO-GASOMETRIA.html";
+const STORE_KEY = "lab2_charles";
+const LEY = "Charles";
+
+const MIN_POINTS = 8;
+const MIN_SPAN = 0.60;          /* cobertura mínima del rango de control */
+const TOL_DATO = 0.02;          /* tolerancia al validar un dato leído */
+const TOL_PRED = 0.05;          /* tolerancia en la predicción */
+const MIN_WORDS = 40;
+
+const CTRL = {min:5, max:60};
+const CONST_UNIT = "mL/K";
+const CONST_NAME = "V / T";
+const CONST_DEC  = 5;
+const AXIS_X = "Temperatura (K)";
+const AXIS_Y = "Volumen (mL)";
+const RIGHT_Q1 = "directa";
+const RIGHT_Q2 = "VdT";
+const RIGHT_Q3 = 22.876146;
+
+/* ---- funciones propias de esta ley ---- */
+
+/* Modelo: V/T = 20,00/278,15 mL/K  (P y n constantes) */
+const K0 = 273.15;
+const T0K = 5 + K0;
+const V0 = 20.00;
+const K_CHA = V0 / T0K;
+
+function volumenDe(Tc){ return K_CHA * (Tc + K0); }
+
+function dibujar(Tc){
+  const V = volumenDe(Tc);
+  const Vmin = volumenDe(CTRL.min), Vmax = volumenDe(CTRL.max);
+
+  /* cámara de estabilidad */
+  sctx.strokeStyle = "#94a3b8"; sctx.lineWidth = 3;
+  sctx.strokeRect(148, 46, 184, 312);
+  sctx.fillStyle = "rgba(148,163,184,.10)";
+  sctx.fillRect(148, 46, 184, 312);
+  sctx.fillStyle = "#5f6b7a";
+  sctx.font = "bold 12px Arial";
+  sctx.textAlign = "center";
+  sctx.fillText("Cámara de estabilidad", 240, 38);
+
+  /* bolsa flexible */
+  const bx = 240, by = 262, bw = 148, bh = 176;
+  sctx.fillStyle = "#dbeafe";
+  sctx.strokeStyle = "#93c5fd";
+  sctx.lineWidth = 2;
+  sctx.beginPath();
+  sctx.roundRect(bx-bw/2, by-bh+20, bw, bh, 14);
+  sctx.fill(); sctx.stroke();
+
+  /* solución */
+  sctx.fillStyle = "#60a5fa";
+  sctx.beginPath();
+  sctx.roundRect(bx-bw/2+4, by-62, bw-8, 78, 10);
+  sctx.fill();
+  sctx.fillStyle = "#fff";
+  sctx.font = "bold 11px Arial";
+  sctx.fillText("solución", bx, by-20);
+
+  /* aire residual: burbuja que crece con T */
+  const frac = (V - Vmin)/(Vmax - Vmin);
+  const r = 20 + frac*22;
+  sctx.fillStyle = "#fef3c7";
+  sctx.strokeStyle = "#fbbf24";
+  sctx.lineWidth = 2;
+  sctx.beginPath();
+  sctx.ellipse(bx, by-102, r*1.35, r, 0, 0, Math.PI*2);
+  sctx.fill(); sctx.stroke();
+
+  sctx.fillStyle = "rgba(120,53,15,.55)";
+  for(let i=0;i<12;i++){
+    const a = (i*73 % 100)/100, b = (i*39 % 100)/100;
+    sctx.beginPath();
+    sctx.arc(bx - r*1.05 + a*r*2.1, by-102 - r*0.7 + b*r*1.4, 2, 0, Math.PI*2);
+    sctx.fill();
+  }
+
+  sctx.fillStyle = "#071f3d";
+  sctx.font = "11px Arial";
+  sctx.font = "bold 11px Arial";
+  sctx.fillText("aire residual · P constante", bx, 306);
+
+  /* resistencia de calentamiento */
+  sctx.strokeStyle = "#f97316";
+  sctx.lineWidth = 3;
+  sctx.beginPath();
+  for(let x=170;x<=310;x+=14){
+    sctx.moveTo(x, 340); sctx.lineTo(x+7, 348); sctx.lineTo(x+14, 340);
+  }
+  sctx.stroke();
+
+  barra(70, 52, 300, (Tc-CTRL.min)/(CTRL.max-CTRL.min), "#ef4444", "Temperatura (°C)", Tc.toFixed(0));
+  barra(386, 52, 300, (V-Vmin)/(Vmax-Vmin), "#38bdf8", "Volumen (mL)", V.toFixed(2));
+
+  sctx.fillStyle = "#5f6b7a";
+  sctx.font = "12px Arial";
+  sctx.fillText("P constante · n constante · espacio de cabeza 24,00 mL", simCanvas.width/2, simCanvas.height-12);
+}
+
+function leyenda(Tc){
+  return "Temperatura: <b>" + Tc.toFixed(0) + " °C</b> (" + (Tc+K0).toFixed(2) +
+         " K) &nbsp;|&nbsp; Aire residual: <b>" + volumenDe(Tc).toFixed(2) + " mL</b>";
+}
+
+function leerFormulario(){
+  const Tc = num("inTc"), V = num("inV");
+  if(Tc === null || V === null) return null;
+  return {Tc:Tc, Tk:Tc + K0, V:V};
+}
+
+function limpiarFormulario(){
+  document.getElementById("inTc").value = "";
+  document.getElementById("inTk").value = "";
+  document.getElementById("inV").value = "";
+}
+
+function validar(d){
+  if(d.Tc < CTRL.min || d.Tc > CTRL.max)
+    return "La temperatura debe estar entre " + CTRL.min + " y " + CTRL.max + " °C.";
+  const esperado = volumenDe(d.Tc);
+  if(Math.abs(d.V - esperado)/esperado > TOL_DATO)
+    return "A " + d.Tc.toFixed(0) + " °C el dilatómetro no marca " + d.V.toFixed(2) +
+           " mL. Vuelva a leer la barra de volumen.";
+  return null;
+}
+
+function cobertura(d){ return d.Tc; }
+function constante(d){ return d.V / d.Tk; }
+function punto(d){ return {x:d.Tk, y:d.V}; }
+function celdas(d){
+  return [d.Tc.toFixed(0), d.Tk.toFixed(2), d.V.toFixed(2), (d.V/d.Tk).toFixed(5)];
+}
+
+document.getElementById("inTc").addEventListener("input", ()=>{
+  const v = num("inTc");
+  document.getElementById("inTk").value = (v === null) ? "" : (v + K0).toFixed(2);
+});
+
+
+/* =========================================================
+   SIMULADOR
+========================================================= */
+const simCanvas = document.getElementById("simCanvas");
+const sctx = simCanvas.getContext("2d");
+const ctrl = document.getElementById("ctrl");
+const readout = document.getElementById("readout");
+
+function barra(x, y, h, frac, color, titulo, valor){
+  sctx.strokeStyle = "#222";
+  sctx.lineWidth = 1;
+  sctx.strokeRect(x, y, 18, h);
+  const fh = Math.max(0, Math.min(1, frac)) * h;
+  sctx.fillStyle = color;
+  sctx.fillRect(x+1, y + h - fh, 16, fh);
+  sctx.fillStyle = "#071f3d";
+  sctx.font = "bold 12px Arial";
+  sctx.textAlign = "center";
+  sctx.fillText(titulo, x+9, y-20);
+  sctx.fillText(valor, x+9, y-6);
+}
+
+function render(){
+  const c = parseFloat(ctrl.value);
+  sctx.clearRect(0,0,simCanvas.width,simCanvas.height);
+  sctx.fillStyle = "#fff";
+  sctx.fillRect(0,0,simCanvas.width,simCanvas.height);
+  dibujar(c);
+  readout.innerHTML = leyenda(c);
+}
+
+ctrl.addEventListener("input", render);
+render();
+
+/* =========================================================
+   REGISTRO DE DATOS
+========================================================= */
+let filas = [];
+
+const tbody = document.getElementById("tbody");
+const msg = document.getElementById("msg");
+const chipCount = document.getElementById("chipCount");
+const chipSpan = document.getElementById("chipSpan");
+const stats = document.getElementById("stats");
+
+function aviso(texto, tipo){
+  msg.className = "msg show " + tipo;
+  msg.innerHTML = texto;
+}
+function limpiarAviso(){ msg.className = "msg"; msg.innerHTML = ""; }
+
+function num(id){
+  const v = parseFloat(document.getElementById(id).value);
+  return Number.isFinite(v) ? v : null;
+}
+
+document.getElementById("addBtn").addEventListener("click", ()=>{
+  const datos = leerFormulario();
+
+  if(datos === null){
+    aviso("<strong>Faltan datos.</strong> Complete todas las casillas con valores numéricos.", "err");
+    return;
+  }
+
+  const error = validar(datos);
+  if(error){
+    aviso("<strong>Dato no válido.</strong> " + error, "err");
+    return;
+  }
+
+  const cov = cobertura(datos);
+  if(filas.some(f => Math.abs(cobertura(f) - cov) < 1e-9)){
+    aviso("<strong>Dato repetido.</strong> Ya registró una medición en esa posición del control. Mueva el deslizador a otro punto.", "warn");
+    return;
+  }
+
+  filas.push(datos);
+  limpiarFormulario();
+  limpiarAviso();
+  actualizar();
+});
+
+document.getElementById("clearBtn").addEventListener("click", ()=>{
+  filas = [];
+  limpiarAviso();
+  actualizar();
+});
+
+function eliminar(i){
+  filas.splice(i,1);
+  actualizar();
+}
+
+function promedio(a){ return a.reduce((s,x)=>s+x,0)/a.length; }
+
+function desviacion(a){
+  if(a.length < 2) return 0;
+  const m = promedio(a);
+  return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));
+}
+
+function coberturaPct(){
+  if(filas.length < 2) return 0;
+  const vals = filas.map(cobertura);
+  return (Math.max(...vals) - Math.min(...vals)) / (CTRL.max - CTRL.min);
+}
+
+function registroCompleto(){
+  return filas.length >= MIN_POINTS && coberturaPct() >= MIN_SPAN;
+}
+
+function actualizar(){
+  tbody.innerHTML = "";
+
+  filas.forEach((f,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = celdas(f).map(c=>"<td>"+c+"</td>").join("") +
+      '<td><button class="del" type="button" title="Eliminar fila">✕</button></td>';
+    tr.querySelector(".del").addEventListener("click", ()=>eliminar(i));
+    tbody.appendChild(tr);
+  });
+
+  chipCount.textContent = filas.length + " / " + MIN_POINTS;
+  chipCount.className = "chip " + (filas.length >= MIN_POINTS ? "ok" : "");
+
+  const pct = Math.round(coberturaPct()*100);
+  chipSpan.textContent = pct + " %";
+  chipSpan.className = "chip " + (coberturaPct() >= MIN_SPAN ? "ok" : (filas.length ? "warn" : ""));
+
+  dibujarGrafica();
+
+  if(filas.length >= 2){
+    const ks = filas.map(constante);
+    const m = promedio(ks);
+    const cv = m !== 0 ? (desviacion(ks)/Math.abs(m))*100 : 0;
+
+    let juicio;
+    if(filas.length < MIN_POINTS){
+      juicio = "Continúe registrando datos.";
+    }else if(cv < 2){
+      juicio = "<span style='color:var(--ok)'><strong>La constante se mantiene.</strong> Sus datos respaldan la ley.</span>";
+    }else if(cv < 5){
+      juicio = "<span style='color:var(--warn)'><strong>Dispersión moderada.</strong> Revise las lecturas más alejadas del promedio.</span>";
+    }else{
+      juicio = "<span style='color:var(--bad)'><strong>Dispersión alta.</strong> Verifique si alguna fila tiene un valor mal leído.</span>";
+    }
+
+    stats.innerHTML =
+      "Constante <b>" + CONST_NAME + "</b> calculada fila por fila:<br>" +
+      "Promedio: <b>" + m.toFixed(CONST_DEC) + " " + CONST_UNIT + "</b> &nbsp;·&nbsp; " +
+      "Coeficiente de variación: <b>" + cv.toFixed(2) + " %</b><br>" + juicio;
+  }else{
+    stats.innerHTML = "Registre al menos 8 puntos para calcular la constante del sistema.";
+  }
+
+  const analysis = document.getElementById("analysis");
+  const sub = document.getElementById("analysisSub");
+
+  if(registroCompleto()){
+    analysis.classList.remove("locked");
+    sub.textContent = "Responda con base en la tabla y la gráfica que acaba de construir.";
+  }else{
+    analysis.classList.add("locked");
+    sub.textContent = filas.length < MIN_POINTS
+      ? "Esta sección se habilita cuando registre " + MIN_POINTS + " puntos válidos."
+      : "Distribuya los puntos por todo el rango del control: falta cobertura.";
+  }
+
+  evaluarEstado();
+}
+
+/* =========================================================
+   GRÁFICA DE DISPERSIÓN
+========================================================= */
+const chart = document.getElementById("chartCanvas");
+const cctx = chart.getContext("2d");
+
+function dibujarGrafica(){
+  const W = chart.width, H = chart.height;
+  const L = 62, R = 18, T = 16, B = 48;
+
+  cctx.clearRect(0,0,W,H);
+  cctx.fillStyle = "#fff";
+  cctx.fillRect(0,0,W,H);
+
+  const pts = filas.map(punto);
+
+  let xmin, xmax, ymin, ymax;
+  if(pts.length === 0){
+    xmin = 0; xmax = 1; ymin = 0; ymax = 1;
+  }else{
+    xmin = Math.min(...pts.map(p=>p.x)); xmax = Math.max(...pts.map(p=>p.x));
+    ymin = Math.min(...pts.map(p=>p.y)); ymax = Math.max(...pts.map(p=>p.y));
+    const dx = (xmax-xmin) || Math.abs(xmax)*0.2 || 1;
+    const dy = (ymax-ymin) || Math.abs(ymax)*0.2 || 1;
+    xmin -= dx*0.12; xmax += dx*0.12;
+    ymin -= dy*0.12; ymax += dy*0.12;
+  }
+
+  const px = v => L + (v-xmin)/(xmax-xmin)*(W-L-R);
+  const py = v => H-B - (v-ymin)/(ymax-ymin)*(H-T-B);
+
+  /* rejilla */
+  cctx.strokeStyle = "#eef2f6";
+  cctx.lineWidth = 1;
+  cctx.font = "10px Arial";
+  cctx.fillStyle = "#5f6b7a";
+
+  for(let i=0;i<=5;i++){
+    const gx = L + i*(W-L-R)/5;
+    cctx.beginPath(); cctx.moveTo(gx,T); cctx.lineTo(gx,H-B); cctx.stroke();
+    const v = xmin + i*(xmax-xmin)/5;
+    cctx.textAlign = "center";
+    cctx.fillText(fmt(v), gx, H-B+14);
+
+    const gy = T + i*(H-T-B)/5;
+    cctx.beginPath(); cctx.moveTo(L,gy); cctx.lineTo(W-R,gy); cctx.stroke();
+    const w = ymax - i*(ymax-ymin)/5;
+    cctx.textAlign = "right";
+    cctx.fillText(fmt(w), L-6, gy+3);
+  }
+
+  /* ejes */
+  cctx.strokeStyle = "#94a3b8";
+  cctx.lineWidth = 1.4;
+  cctx.beginPath();
+  cctx.moveTo(L,T); cctx.lineTo(L,H-B); cctx.lineTo(W-R,H-B);
+  cctx.stroke();
+
+  /* rótulos */
+  cctx.fillStyle = "#071f3d";
+  cctx.font = "bold 12px Arial";
+  cctx.textAlign = "center";
+  cctx.fillText(AXIS_X, L + (W-L-R)/2, H-10);
+  cctx.save();
+  cctx.translate(14, T + (H-T-B)/2);
+  cctx.rotate(-Math.PI/2);
+  cctx.fillText(AXIS_Y, 0, 0);
+  cctx.restore();
+
+  /* puntos */
+  pts.forEach(p=>{
+    cctx.beginPath();
+    cctx.arc(px(p.x), py(p.y), 4.5, 0, Math.PI*2);
+    cctx.fillStyle = "#6A1B9A";
+    cctx.fill();
+    cctx.strokeStyle = "#fff";
+    cctx.lineWidth = 1.5;
+    cctx.stroke();
+  });
+
+  if(pts.length === 0){
+    cctx.fillStyle = "#94a3b8";
+    cctx.font = "13px Arial";
+    cctx.textAlign = "center";
+    cctx.fillText("Sus puntos aparecerán aquí", W/2, H/2);
+  }
+}
+
+function fmt(v){
+  const a = Math.abs(v);
+  if(a >= 1000) return v.toFixed(0);
+  if(a >= 10) return v.toFixed(1);
+  if(a >= 1) return v.toFixed(2);
+  return v.toFixed(3);
+}
+
+dibujarGrafica();
+
+/* =========================================================
+   ANÁLISIS Y EVALUACIÓN
+========================================================= */
+const q3 = document.getElementById("q3");
+const q4 = document.getElementById("q4");
+const wc = document.getElementById("wc");
+const nextBtn = document.getElementById("nextBtn");
+const hint = document.getElementById("hint");
+const feedback = document.getElementById("feedback");
+
+function palabras(t){ return t.trim().split(/\s+/).filter(Boolean).length; }
+
+function radio(name){
+  const el = document.querySelector('input[name="'+name+'"]:checked');
+  return el ? el.value : "";
+}
+
+q4.addEventListener("input", ()=>{
+  wc.textContent = palabras(q4.value) + " palabras (mínimo " + MIN_WORDS + ")";
+  evaluarEstado();
+});
+
+q3.addEventListener("input", evaluarEstado);
+
+document.querySelectorAll('input[type=radio]').forEach(r=>{
+  r.addEventListener("change", evaluarEstado);
+});
+
+function analisisCompleto(){
+  return radio("q1") !== "" && radio("q2") !== "" &&
+         Number.isFinite(parseFloat(q3.value)) &&
+         palabras(q4.value) >= MIN_WORDS;
+}
+
+function evaluarEstado(){
+  const listo = registroCompleto() && analisisCompleto();
+  nextBtn.disabled = !listo;
+
+  if(!registroCompleto()){
+    hint.textContent = "Complete el registro de datos: " + MIN_POINTS +
+      " puntos válidos distribuidos en al menos el 60 % del rango.";
+  }else if(!analisisCompleto()){
+    hint.textContent = "Responda las cuatro preguntas del análisis para habilitar el avance.";
+  }else{
+    hint.textContent = "Al guardar, sus datos y respuestas quedarán disponibles para el informe final.";
+  }
+}
+
+function calificar(){
+  const ks = filas.map(constante);
+  const m = promedio(ks);
+  const cv = m !== 0 ? (desviacion(ks)/Math.abs(m))*100 : 0;
+
+  const okRel = radio("q1") === RIGHT_Q1;
+  const okCte = radio("q2") === RIGHT_Q2;
+
+  const pred = parseFloat(q3.value);
+  const okPred = Number.isFinite(pred) &&
+                 Math.abs(pred - RIGHT_Q3) / Math.abs(RIGHT_Q3) <= TOL_PRED;
+
+  const okJust = palabras(q4.value) >= MIN_WORDS;
+
+  const puntos = {
+    registro: registroCompleto() ? (cv < 5 ? 40 : 30) : 0,
+    relacion: okRel ? 15 : 0,
+    constante: okCte ? 15 : 0,
+    prediccion: okPred ? 15 : 0,
+    justificacion: okJust ? 15 : 0
+  };
+
+  puntos.total = puntos.registro + puntos.relacion + puntos.constante +
+                 puntos.prediccion + puntos.justificacion;
+
+  return {puntos, okRel, okCte, okPred, m, cv};
+}
+
+function retroalimentar(r){
+  const partes = [];
+
+  partes.push(r.okRel
+    ? "✔ Identificó correctamente el tipo de relación."
+    : "✘ El tipo de relación no es el correcto: revise si al aumentar la variable de control la respuesta sube o baja.");
+
+  partes.push(r.okCte
+    ? "✔ Identificó la operación que se mantiene constante."
+    : "✘ Revise su tabla: la columna de la constante muestra qué operación se mantiene.");
+
+  partes.push(r.okPred
+    ? "✔ La predicción está dentro del margen aceptado."
+    : "✘ La predicción se aparta del valor esperado. Use la constante promedio (" +
+      r.m.toFixed(CONST_DEC) + " " + CONST_UNIT + ") para recalcular.");
+
+  const tipo = r.puntos.total >= 85 ? "ok" : (r.puntos.total >= 60 ? "warn" : "err");
+
+  feedback.className = "msg show " + tipo;
+  feedback.innerHTML = "<strong>Resultado del caso: " + r.puntos.total + " / 100</strong><br>" +
+    partes.join("<br>");
+}
+
+nextBtn.addEventListener("click", ()=>{
+  const r = calificar();
+  retroalimentar(r);
+
+  const registro = {
+    moduleId: MODULE_ID,
+    ley: LEY,
+    fecha: new Date().toISOString(),
+    datos: filas,
+    constante: {
+      nombre: CONST_NAME,
+      unidad: CONST_UNIT,
+      promedio: Number(r.m.toFixed(CONST_DEC)),
+      cv: Number(r.cv.toFixed(2))
+    },
+    respuestas: {
+      relacion: radio("q1"),
+      operacionConstante: radio("q2"),
+      prediccion: parseFloat(q3.value),
+      prediccionEsperada: RIGHT_Q3,
+      justificacion: q4.value.trim()
+    },
+    aciertos: {relacion: r.okRel, constante: r.okCte, prediccion: r.okPred},
+    evaluacion: r.puntos,
+    completado: true
+  };
+
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(registro));
+    localStorage.setItem("lab2_bridge_"+MODULE_ID,
+      JSON.stringify({completado:true, fecha:new Date().toISOString()}));
+  }catch(error){
+    console.warn("No fue posible guardar el registro.", error);
+  }
+
+  setTimeout(()=>{
+    if(window.parent && window.parent!==window){
+      window.parent.postMessage({type:"MODULE_COMPLETED", moduleId:MODULE_ID}, "*");
+    }else{
+      window.location.href = NEXT_MODULE;
+    }
+  }, 1400);
+});
+
+/* =========================================================
+   RECUPERACIÓN DE UNA SESIÓN ANTERIOR
+========================================================= */
+(function restaurar(){
+  try{
+    const guardado = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if(!guardado || !Array.isArray(guardado.datos)) return;
+
+    filas = guardado.datos;
+
+    if(guardado.respuestas){
+      const r1 = document.querySelector('input[name="q1"][value="'+guardado.respuestas.relacion+'"]');
+      if(r1) r1.checked = true;
+      const r2 = document.querySelector('input[name="q2"][value="'+guardado.respuestas.operacionConstante+'"]');
+      if(r2) r2.checked = true;
+      if(Number.isFinite(guardado.respuestas.prediccion)) q3.value = guardado.respuestas.prediccion;
+      if(guardado.respuestas.justificacion){
+        q4.value = guardado.respuestas.justificacion;
+        wc.textContent = palabras(q4.value) + " palabras (mínimo " + MIN_WORDS + ")";
+      }
+    }
+  }catch(error){}
+  actualizar();
+})();
+</script>
+</body>
+</html>

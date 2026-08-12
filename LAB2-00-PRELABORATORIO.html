@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prelaboratorio — Leyes empíricas de los gases</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root{
+  --bg:#eef2f3;--panel:#fff;--ink:#101828;--muted:#5f6b7a;--edge:#d8dee8;
+  --accent:#6A1B9A;--accent-dark:#4A148C;--navy:#071f3d;--gold:#f3d58a;
+  --ok:#2e7d32;--ok-bg:#ecfdf3;--warn:#ef6c00;--warn-bg:#fff7ed;--bad:#c62828;--bad-bg:#fef2f2;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at top left,rgba(106,27,154,.09),transparent 32%),
+             linear-gradient(135deg,#eef2f3,#f8fafc)}
+.wrap{padding:18px;display:flex;justify-content:center}
+.card{width:min(1080px,96vw);background:var(--panel);border:1px solid var(--edge);
+  border-radius:20px;box-shadow:0 16px 40px rgba(15,23,42,.14);overflow:hidden}
+
+.header{display:grid;grid-template-columns:140px minmax(0,1fr) 84px;align-items:center;gap:14px;
+  padding:15px 22px;background:linear-gradient(90deg,#fff,#f8fafc);border-bottom:1px solid var(--edge)}
+.header img.left{max-width:100%;max-height:48px;object-fit:contain}
+.header img.right{width:64px;height:64px;border-radius:50%;object-fit:contain;justify-self:end;
+  box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.head-text{text-align:center}
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;background:#ede9fe;color:#4c1d95;
+  border:1px solid #ddd6fe;font-size:11px;font-weight:bold}
+.head-text h1{margin:8px 0 3px;color:var(--navy);font-size:clamp(19px,2.4vw,26px)}
+.head-text p{margin:0;color:var(--accent-dark);font-size:13px;font-weight:bold}
+
+.body{padding:22px 26px 10px}
+.lead{margin:0 0 18px;font-size:15px;line-height:1.6;color:#344054}
+
+h2{margin:22px 0 10px;color:var(--navy);font-size:18px;border-left:5px solid var(--accent);padding-left:10px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted);font-weight:bold}
+.field input,.field select{padding:10px;border:1px solid var(--edge);border-radius:9px;font:inherit}
+
+.pledge{border:1px solid var(--edge);border-radius:12px;background:#f8fafc;padding:14px 16px;margin-top:8px}
+.pledge label{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.5;color:#344054;cursor:pointer}
+.pledge input{margin-top:3px}
+
+.q{margin:0 0 16px;padding:14px 16px;border:1px solid var(--edge);border-radius:12px;background:#f8fafc}
+.q > p{margin:0 0 10px;font-size:14px;color:#344054;line-height:1.55;font-weight:bold}
+.q .comp{display:inline-block;font-size:10px;font-weight:bold;text-transform:uppercase;
+  letter-spacing:.05em;color:#4c1d95;background:#ede9fe;border:1px solid #ddd6fe;
+  padding:2px 8px;border-radius:999px;margin-bottom:8px}
+.opt{display:block;margin:6px 0;padding:9px 12px;border:1px solid var(--edge);border-radius:10px;
+  background:#fff;font-size:13px;cursor:pointer}
+.opt:hover{border-color:#c084fc}
+.opt input{margin-right:8px}
+.opt.correct{border-color:#86efac;background:var(--ok-bg)}
+.opt.incorrect{border-color:#fecaca;background:var(--bad-bg)}
+.fb{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+.fb.no{background:var(--warn-bg);border:1px solid #fed7aa;color:#9a3412}
+
+.result{display:none;margin-top:18px;padding:18px;border:1px solid var(--edge);border-radius:14px;background:#fff}
+.result.show{display:block}
+.score{font-size:34px;font-weight:bold;color:var(--accent-dark);text-align:center;margin:4px 0}
+.scoresub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:14px}
+.comprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#8b5cf6)}
+.lvl{width:96px;text-align:right;font-weight:bold;color:var(--navy)}
+
+.msg{display:none;margin:10px 0;padding:11px 13px;border-radius:10px;font-size:13px}
+.msg.show{display:block}
+.msg.err{background:var(--bad-bg);border:1px solid #fecaca;color:#991b1b}
+
+.cta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:16px 26px 22px}
+.hint{color:var(--muted);font-size:13px;max-width:620px;line-height:1.5}
+.btn{border:none;border-radius:12px;padding:13px 22px;background:var(--accent);color:#fff;
+  font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 8px 18px rgba(106,27,154,.24)}
+.btn:hover{background:var(--accent-dark)}
+.btn:disabled{background:#c4c9d2;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;box-shadow:none}
+
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:13px 24px;background:linear-gradient(90deg,var(--navy),#12335f);color:#fff;font-size:12px}
+.footer strong{color:var(--gold)}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <main class="card">
+
+    <header class="header">
+      <img class="left" src="logosalesiana.png" alt="Fundación Universitaria Salesiana">
+      <div class="head-text">
+        <span class="tag">Módulo 01</span>
+        <h1>Prelaboratorio</h1>
+        <p>Identificación, compromiso y nivel inicial de desempeño</p>
+      </div>
+      <img class="right" src="ESE.png" alt="ESE — Entlein-Schutzvogel Educative">
+    </header>
+
+    <section class="body">
+      <p class="lead">
+        Este prelaboratorio cumple dos funciones: registra sus datos para el informe final y
+        establece su punto de partida en tres competencias. No es una nota: es un diagnóstico
+        que se comparará con su desempeño al cerrar la práctica.
+      </p>
+
+      <h2>Datos del estudiante</h2>
+
+      <div class="grid">
+        <div class="field">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" placeholder="Nombres y apellidos">
+        </div>
+        <div class="field">
+          <label for="codigo">Código estudiantil</label>
+          <input type="text" id="codigo" placeholder="Número de identificación institucional">
+        </div>
+        <div class="field">
+          <label for="grupo">Grupo</label>
+          <input type="text" id="grupo" placeholder="Ej.: QG-01">
+        </div>
+        <div class="field">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha">
+        </div>
+      </div>
+
+      <div class="pledge">
+        <label>
+          <input type="checkbox" id="compromiso">
+          <span>
+            Declaro que desarrollaré esta práctica de forma individual, que registraré
+            únicamente los datos que yo mismo obtenga en los simuladores y que he leído
+            que el progreso se almacena en este navegador.
+          </span>
+        </label>
+      </div>
+
+      <h2>Nivel inicial de desempeño</h2>
+
+      <div id="quiz"></div>
+
+      <div class="msg err" id="msg"></div>
+
+      <div class="result" id="result">
+        <div class="score" id="score">0 %</div>
+        <div class="scoresub" id="scoresub"></div>
+        <div id="comps"></div>
+        <p style="margin-top:14px;font-size:13px;line-height:1.6;color:#344054" id="advice"></p>
+      </div>
+    </section>
+
+    <div class="cta-row">
+      <div class="hint" id="hint">Complete sus datos, acepte el compromiso y responda las cinco preguntas.</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost" type="button" id="retryBtn" style="display:none">Repetir intento</button>
+        <button class="btn" type="button" id="checkBtn">Calificar</button>
+        <button class="btn" type="button" id="nextBtn" style="display:none">Continuar al laboratorio</button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div><strong>ESE — Entlein-Schutzvogel Educative</strong></div>
+      <div>Diseño y desarrollo: Sergio Andrés Patiño Martínez</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const MODULE_ID = "00-prelaboratorio";
+const NEXT_MODULE = "LAB2-01-PORTADA.html";
+
+const KEYS = {
+  identity:"lab2_identificacion",
+  current:"lab2_prelaboratorio_actual",
+  history:"lab2_prelaboratorio_historial",
+  bridge:"lab2_bridge_00-prelaboratorio"
+};
+
+const PREGUNTAS = [
+  {
+    id:"p1",
+    comp:"Proporcionalidad",
+    texto:"En una tabla, al duplicar la variable x el valor de y se reduce a la mitad. ¿Qué operación se mantiene constante?",
+    opciones:[
+      {v:"A", t:"El cociente y / x"},
+      {v:"B", t:"El producto x · y"},
+      {v:"C", t:"La suma x + y"},
+      {v:"D", t:"La diferencia x − y"}
+    ],
+    correcta:"B",
+    ok:"Correcto. Cuando una variable sube y la otra baja en la misma proporción, el producto permanece constante: es una relación inversa.",
+    no:"En una relación inversa el producto x · y es el que permanece constante. El cociente se mantiene constante solo en las relaciones directas."
+  },
+  {
+    id:"p2",
+    comp:"Escalas de temperatura",
+    texto:"Un gas encerrado en un recipiente rígido pasa de 27 °C a 54 °C. ¿Qué ocurre con su presión?",
+    opciones:[
+      {v:"A", t:"Se duplica, porque la temperatura se duplicó"},
+      {v:"B", t:"Aumenta aproximadamente un 9 %"},
+      {v:"C", t:"No cambia, porque el volumen es constante"},
+      {v:"D", t:"Se reduce a la mitad"}
+    ],
+    correcta:"B",
+    ok:"Correcto. En Kelvin el cambio es de 300,15 K a 327,15 K, es decir, un aumento cercano al 9 %.",
+    no:"Duplicar los grados Celsius no duplica la temperatura absoluta: 27 °C son 300,15 K y 54 °C son 327,15 K, apenas un 9 % más."
+  },
+  {
+    id:"p3",
+    comp:"Escalas de temperatura",
+    texto:"¿Por qué las leyes de los gases exigen trabajar en Kelvin y no en Celsius?",
+    opciones:[
+      {v:"A", t:"Porque el Kelvin es la unidad del Sistema Internacional y es obligatorio"},
+      {v:"B", t:"Porque los valores en Kelvin son siempre más grandes y facilitan el cálculo"},
+      {v:"C", t:"Porque el cero de la escala Kelvin corresponde a la ausencia de energía cinética"},
+      {v:"D", t:"Porque en Celsius aparecen valores negativos que las calculadoras no admiten"}
+    ],
+    correcta:"C",
+    ok:"Correcto. Solo una escala con cero absoluto permite que las proporciones entre temperaturas representen proporciones entre energías.",
+    no:"La razón es física, no de convención: el cero de la escala Kelvin corresponde a la ausencia de energía cinética, de modo que las proporciones tienen sentido."
+  },
+  {
+    id:"p4",
+    comp:"Lectura de gráficas",
+    texto:"Un conjunto de datos se grafica y los puntos forman una curva descendente que se acerca a los ejes sin tocarlos. ¿Qué relación describe?",
+    opciones:[
+      {v:"A", t:"Directa, con pendiente negativa"},
+      {v:"B", t:"Inversa"},
+      {v:"C", t:"No hay relación entre las variables"},
+      {v:"D", t:"Directa, pero con un desfase respecto al origen"}
+    ],
+    correcta:"B",
+    ok:"Correcto. Esa curva es una hipérbola y corresponde a una proporcionalidad inversa.",
+    no:"Una relación directa se representa con una recta. La curva descendente que se aproxima a los ejes sin tocarlos corresponde a una relación inversa."
+  },
+  {
+    id:"p5",
+    comp:"Lectura de gráficas",
+    texto:"Usted registra ocho pares de datos y calcula el cociente y/x en cada fila. Obtiene: 2,51 · 2,49 · 2,50 · 2,52 · 2,48 · 2,50 · 2,51 · 2,49. ¿Qué concluye?",
+    opciones:[
+      {v:"A", t:"Los datos están mal tomados porque los valores no son idénticos"},
+      {v:"B", t:"La relación entre x e y es directa y la constante vale aproximadamente 2,50"},
+      {v:"C", t:"La relación es inversa porque los valores oscilan"},
+      {v:"D", t:"Falta información para concluir algo"}
+    ],
+    correcta:"B",
+    ok:"Correcto. Una dispersión de menos del 1 % alrededor del promedio es lo esperable en cualquier medición y confirma que el cociente es constante.",
+    no:"Ningún dato experimental repite cifras exactas. Una dispersión menor al 1 % confirma que el cociente es constante y, por tanto, que la relación es directa."
+  }
+];
+
+const COMPETENCIAS = ["Proporcionalidad","Escalas de temperatura","Lectura de gráficas"];
+
+const quiz = document.getElementById("quiz");
+
+PREGUNTAS.forEach((p,i)=>{
+  const div = document.createElement("div");
+  div.className = "q";
+  div.innerHTML =
+    '<span class="comp">'+p.comp+'</span>' +
+    '<p>'+(i+1)+'. '+p.texto+'</p>' +
+    p.opciones.map(o=>
+      '<label class="opt" data-v="'+o.v+'"><input type="radio" name="'+p.id+'" value="'+o.v+'"> '+o.t+'</label>'
+    ).join("") +
+    '<div class="fb" id="fb-'+p.id+'"></div>';
+  quiz.appendChild(div);
+});
+
+const el = id => document.getElementById(id);
+const val = id => el(id).value.trim();
+
+el("fecha").value = new Date().toISOString().slice(0,10);
+
+function seleccion(id){
+  const r = document.querySelector('input[name="'+id+'"]:checked');
+  return r ? r.value : "";
+}
+
+function faltantes(){
+  if(val("nombre").length < 3) return "Escriba su nombre completo.";
+  if(val("codigo").length < 3) return "Escriba su código estudiantil.";
+  if(!el("compromiso").checked) return "Debe aceptar el compromiso académico.";
+  if(PREGUNTAS.some(p => seleccion(p.id) === "")) return "Responda las cinco preguntas.";
+  return null;
+}
+
+let intento = 0;
+
+el("checkBtn").addEventListener("click", ()=>{
+  const falta = faltantes();
+  const msg = el("msg");
+
+  if(falta){
+    msg.className = "msg err show";
+    msg.textContent = falta;
+    return;
+  }
+  msg.className = "msg err";
+
+  intento++;
+
+  const puntajes = {};
+  COMPETENCIAS.forEach(c => puntajes[c] = {aciertos:0, total:0});
+
+  let aciertos = 0;
+
+  PREGUNTAS.forEach(p=>{
+    const sel = seleccion(p.id);
+    const bien = sel === p.correcta;
+    if(bien) aciertos++;
+
+    puntajes[p.comp].total++;
+    if(bien) puntajes[p.comp].aciertos++;
+
+    document.querySelectorAll('input[name="'+p.id+'"]').forEach(input=>{
+      const label = input.closest(".opt");
+      label.classList.remove("correct","incorrect");
+      if(input.value === p.correcta) label.classList.add("correct");
+      if(input.checked && !bien) label.classList.add("incorrect");
+    });
+
+    const fb = el("fb-"+p.id);
+    fb.className = "fb show " + (bien ? "ok" : "no");
+    fb.innerHTML = "<strong>"+(bien ? "Correcto." : "Revise este punto.")+"</strong> " +
+                   (bien ? p.ok : p.no);
+  });
+
+  const global = Math.round(aciertos / PREGUNTAS.length * 100);
+
+  const competencias = {};
+  COMPETENCIAS.forEach(c=>{
+    const pct = Math.round(puntajes[c].aciertos / puntajes[c].total * 100);
+    competencias[c] = {
+      porcentaje: pct,
+      nivel: pct >= 100 ? "Consolidado" : (pct >= 50 ? "En proceso" : "Inicial")
+    };
+  });
+
+  el("score").textContent = global + " %";
+  el("scoresub").textContent = aciertos + " de " + PREGUNTAS.length +
+    " respuestas correctas · intento " + intento;
+
+  el("comps").innerHTML = COMPETENCIAS.map(c=>
+    '<div class="comprow"><span style="width:170px">'+c+'</span>' +
+    '<span class="bar"><span style="width:'+competencias[c].porcentaje+'%"></span></span>' +
+    '<span class="lvl">'+competencias[c].nivel+'</span></div>'
+  ).join("");
+
+  const debiles = COMPETENCIAS.filter(c => competencias[c].porcentaje < 100);
+
+  el("advice").innerHTML = debiles.length === 0
+    ? "Su punto de partida es sólido en las tres competencias. Puede avanzar directamente a los simuladores."
+    : "Antes de operar los simuladores conviene repasar: <strong>" + debiles.join(", ") +
+      "</strong>. El módulo de introducción trata exactamente esos puntos.";
+
+  el("result").classList.add("show");
+  el("retryBtn").style.display = "inline-block";
+  el("nextBtn").style.display = "inline-block";
+  el("hint").textContent = "El diagnóstico quedó registrado. Puede repetir el intento o continuar.";
+
+  const registro = {
+    moduleId: MODULE_ID,
+    identificacion:{
+      nombre: val("nombre"),
+      codigo: val("codigo"),
+      grupo: val("grupo"),
+      fecha: val("fecha")
+    },
+    intento: intento,
+    puntajeGlobal: global,
+    aciertos: aciertos,
+    total: PREGUNTAS.length,
+    competencias: competencias,
+    respuestas: PREGUNTAS.map(p=>({id:p.id, seleccion:seleccion(p.id), correcta:seleccion(p.id)===p.correcta})),
+    compromisoAceptado: true,
+    fechaGuardado: new Date().toISOString()
+  };
+
+  try{
+    localStorage.setItem(KEYS.identity, JSON.stringify(registro.identificacion));
+    localStorage.setItem(KEYS.current, JSON.stringify(registro));
+    const hist = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
+    hist.push({intento:intento, puntaje:global, fecha:registro.fechaGuardado});
+    localStorage.setItem(KEYS.history, JSON.stringify(hist));
+  }catch(error){
+    console.warn("No fue posible guardar el prelaboratorio.", error);
+  }
+});
+
+el("retryBtn").addEventListener("click", ()=>{
+  PREGUNTAS.forEach(p=>{
+    document.querySelectorAll('input[name="'+p.id+'"]').forEach(i=>{
+      i.checked = false;
+      i.closest(".opt").classList.remove("correct","incorrect");
+    });
+    el("fb-"+p.id).className = "fb";
+  });
+  el("result").classList.remove("show");
+  el("retryBtn").style.display = "none";
+  el("nextBtn").style.display = "none";
+  el("hint").textContent = "Responda nuevamente las cinco preguntas.";
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+el("nextBtn").addEventListener("click", ()=>{
+  try{
+    localStorage.setItem(KEYS.bridge, JSON.stringify({completado:true, fecha:new Date().toISOString()}));
+  }catch(error){}
+
+  if(window.parent && window.parent !== window){
+    window.parent.postMessage({type:"MODULE_COMPLETED", moduleId:MODULE_ID}, "*");
+  }else{
+    window.location.href = NEXT_MODULE;
+  }
+});
+
+/* recuperación de datos previos */
+(function restaurar(){
+  try{
+    const id = JSON.parse(localStorage.getItem(KEYS.identity) || "null");
+    if(id){
+      el("nombre").value = id.nombre || "";
+      el("codigo").value = id.codigo || "";
+      el("grupo").value  = id.grupo  || "";
+      if(id.fecha) el("fecha").value = id.fecha;
+    }
+    const prev = JSON.parse(localStorage.getItem(KEYS.current) || "null");
+    if(prev && prev.compromisoAceptado) el("compromiso").checked = true;
+    if(prev && Number.isFinite(prev.intento)) intento = prev.intento;
+  }catch(error){}
+})();
+</script>
+</body>
+</html>

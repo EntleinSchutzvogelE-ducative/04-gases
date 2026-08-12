@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrucciones — Leyes empíricas de los gases</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root{
+  --bg:#eef2f3;
+  --panel:#ffffff;
+  --ink:#101828;
+  --muted:#5f6b7a;
+  --edge:#d8dee8;
+  --accent:#6A1B9A;
+  --accent-dark:#4A148C;
+  --navy:#071f3d;
+  --gold:#f3d58a;
+  --ok:#2e7d32;
+  --ok-bg:#ecfdf3;
+  --warn:#ef6c00;
+  --warn-bg:#fff7ed;
+  --bad:#c62828;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(106,27,154,.10), transparent 32%),
+    linear-gradient(135deg,#eef2f3 0%,#f8fafc 100%);
+  color:var(--ink);
+}
+
+.wrap{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:20px;
+}
+
+.card{
+  width:min(1120px,96vw);
+  background:var(--panel);
+  border:1px solid var(--edge);
+  border-radius:20px;
+  box-shadow:0 16px 40px rgba(15,23,42,.14);
+  overflow:hidden;
+}
+
+.header{
+  display:grid;
+  grid-template-columns:150px minmax(0,1fr) 90px;
+  align-items:center;
+  gap:16px;
+  padding:16px 24px;
+  background:linear-gradient(90deg,#fff,#f8fafc);
+  border-bottom:1px solid var(--edge);
+}
+
+.header img.left{max-width:100%;max-height:52px;object-fit:contain}
+.header img.right{width:70px;height:70px;border-radius:50%;object-fit:contain;box-shadow:0 4px 12px rgba(0,0,0,.14);justify-self:end}
+
+.head-text{text-align:center}
+
+.tag{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:999px;
+  background:#ede9fe;
+  color:#4c1d95;
+  border:1px solid #ddd6fe;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.head-text h1{
+  margin:9px 0 3px;
+  color:var(--navy);
+  font-size:clamp(21px,2.6vw,28px);
+  line-height:1.15;
+}
+
+.head-text p{margin:0;color:var(--accent-dark);font-size:14px;font-weight:bold}
+
+.body{padding:26px 30px 12px}
+
+.lead{
+  margin:0 0 20px;
+  font-size:16px;
+  line-height:1.6;
+  color:#344054;
+}
+
+h2{
+  margin:24px 0 10px;
+  color:var(--navy);
+  font-size:19px;
+  border-left:5px solid var(--accent);
+  padding-left:10px;
+}
+
+h3{margin:16px 0 6px;color:var(--accent-dark);font-size:15px}
+
+p{line-height:1.6;color:#344054;margin:0 0 12px}
+
+ul,ol{margin:8px 0 14px 20px;padding:0}
+li{margin:6px 0;line-height:1.55;color:#344054}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+.panel{
+  border:1px solid var(--edge);
+  border-radius:14px;
+  padding:16px 18px;
+  background:#f8fafc;
+}
+
+.panel h3{margin-top:0}
+
+.figure{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.figure img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--edge);background:#fff}
+.caption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--edge);padding:8px 10px;text-align:left}
+th{background:#f3e8ff;color:var(--accent-dark)}
+td.c,th.c{text-align:center}
+
+.callout{
+  border:1px solid #ddd6fe;
+  border-left:5px solid var(--accent);
+  background:#faf5ff;
+  border-radius:12px;
+  padding:14px 16px;
+  margin:16px 0;
+}
+
+.callout.warn{border-color:#fed7aa;border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.ok{border-color:#86efac;border-left-color:var(--ok);background:var(--ok-bg)}
+.callout p:last-child{margin-bottom:0}
+
+.formula{
+  display:block;
+  text-align:center;
+  font-size:19px;
+  color:var(--navy);
+  background:#f8fafc;
+  border:1px dashed var(--edge);
+  border-radius:10px;
+  padding:12px;
+  margin:10px 0 14px;
+}
+
+.cta-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  padding:18px 30px 26px;
+}
+
+.hint{color:var(--muted);font-size:13px;max-width:640px;line-height:1.5}
+
+.btn{
+  border:none;
+  border-radius:12px;
+  padding:13px 22px;
+  background:var(--accent);
+  color:#fff;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 8px 18px rgba(106,27,154,.24);
+}
+
+.btn:hover{background:var(--accent-dark)}
+.btn:disabled{background:#c4c9d2;box-shadow:none;cursor:not-allowed}
+
+.footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  padding:14px 26px;
+  background:linear-gradient(90deg,var(--navy),#12335f);
+  color:#fff;
+  font-size:12px;
+}
+
+.footer strong{color:var(--gold)}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <main class="card">
+
+    <header class="header">
+      <img class="left" src="logosalesiana.png" alt="Fundación Universitaria Salesiana">
+      <div class="head-text">
+        <span class="tag">Módulo 06</span>
+        <h1>Cómo operar los simuladores</h1>
+        <p>Procedimiento común a los cuatro casos</p>
+      </div>
+      <img class="right" src="ESE.png" alt="ESE — Entlein-Schutzvogel Educative">
+    </header>
+
+    <section class="body">
+
+      <p class="lead">
+        Los cuatro simuladores funcionan igual. Aprenda el procedimiento una sola vez
+        y podrá concentrarse en el análisis de cada caso.
+      </p>
+
+      <h2>Paso 1 — Explore el dispositivo</h2>
+      <ul>
+        <li>Mueva el <strong>control deslizante</strong> que aparece bajo la imagen.</li>
+        <li>Observe las <strong>barras laterales</strong>: la de la izquierda indica la
+            variable que usted controla; la de la derecha, la que responde.</li>
+        <li>Lleve el control a los dos extremos para conocer el rango de trabajo.</li>
+      </ul>
+
+      <h2>Paso 2 — Registre cada dato</h2>
+      <ul>
+        <li>Ubique el control en una posición y <strong>lea los dos valores</strong> en las barras.</li>
+        <li>Escríbalos en las casillas del panel derecho.</li>
+        <li>Pulse <strong>Añadir</strong>. El punto aparecerá en la gráfica y la fila en la tabla.</li>
+      </ul>
+
+      <div class="callout">
+        <p>
+          <strong>Validación automática.</strong> Si el par que escribe no corresponde a
+          lo que muestra el instrumento, el sistema lo rechaza y le indica el problema.
+          Se admite una tolerancia del 2 %, suficiente para redondeos razonables.
+        </p>
+      </div>
+
+      <h2>Paso 3 — Construya la gráfica</h2>
+      <ul>
+        <li>Registre <strong>al menos 8 puntos</strong> por simulador.</li>
+        <li>Distribúyalos a lo largo de todo el rango, no los agrupe en una zona.
+            El sistema verifica esa cobertura.</li>
+        <li>Los puntos no se unen con líneas: lo que debe interpretar es la
+            <strong>tendencia</strong> de la nube.</li>
+      </ul>
+
+      <h2>Paso 4 — Analice y concluya</h2>
+      <ul>
+        <li>Identifique el <strong>tipo de relación</strong> observada.</li>
+        <li>Indique <strong>qué magnitud permanece constante</strong>.</li>
+        <li>Responda la <strong>pregunta de predicción</strong> usando la constante que obtuvo.</li>
+        <li>Escriba una <strong>justificación</strong> de al menos 40 palabras citando
+            valores concretos de su tabla.</li>
+      </ul>
+
+      <div class="callout ok">
+        <p>
+          <strong>Sus datos quedan guardados.</strong> A diferencia de la versión anterior
+          de esta práctica, ya no necesita tomar capturas de pantalla: la tabla, la gráfica
+          y sus respuestas se almacenan en el navegador y se recuperan automáticamente en
+          el informe final.
+        </p>
+      </div>
+
+      <div class="callout warn">
+        <p>
+          <strong>No borre los datos del navegador</strong> mientras desarrolla la práctica,
+          y utilice siempre el mismo equipo y el mismo navegador. Si usa modo incógnito,
+          el progreso se perderá al cerrar la ventana.
+        </p>
+      </div>
+    
+    </section>
+
+    <div class="cta-row">
+      <div class="hint">El primer caso comienza en el servicio de cuidados intensivos.</div>
+      <button class="btn" type="button" id="nextBtn">Ir al primer caso</button>
+    </div>
+
+    <footer class="footer">
+      <div><strong>ESE — Entlein-Schutzvogel Educative</strong></div>
+      <div>Diseño y desarrollo: Sergio Andrés Patiño Martínez</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const MODULE_ID = "05-instrucciones";
+const NEXT_MODULE = "LAB2-06-CONTEXTO-VENTILADOR.html";
+
+function completar(){
+  try{
+    localStorage.setItem("lab2_bridge_"+MODULE_ID,
+      JSON.stringify({completado:true,fecha:new Date().toISOString()}));
+  }catch(error){
+    console.warn("No fue posible guardar el avance.",error);
+  }
+
+  if(window.parent && window.parent!==window){
+    window.parent.postMessage({type:"MODULE_COMPLETED",moduleId:MODULE_ID},"*");
+  }else{
+    window.location.href=NEXT_MODULE;
+  }
+}
+
+document.getElementById("nextBtn").addEventListener("click",completar);
+</script>
+</body>
+</html>

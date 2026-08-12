@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario integrador — Leyes empíricas de los gases</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root{
+  --bg:#eef2f3;--panel:#fff;--ink:#101828;--muted:#5f6b7a;--edge:#d8dee8;
+  --accent:#6A1B9A;--accent-dark:#4A148C;--navy:#071f3d;--gold:#f3d58a;
+  --ok:#2e7d32;--ok-bg:#ecfdf3;--warn:#ef6c00;--warn-bg:#fff7ed;--bad:#c62828;--bad-bg:#fef2f2;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at top left,rgba(106,27,154,.09),transparent 32%),
+             linear-gradient(135deg,#eef2f3,#f8fafc)}
+.wrap{padding:18px;display:flex;justify-content:center}
+.card{width:min(1080px,96vw);background:var(--panel);border:1px solid var(--edge);
+  border-radius:20px;box-shadow:0 16px 40px rgba(15,23,42,.14);overflow:hidden}
+
+.header{display:grid;grid-template-columns:140px minmax(0,1fr) 84px;align-items:center;gap:14px;
+  padding:15px 22px;background:linear-gradient(90deg,#fff,#f8fafc);border-bottom:1px solid var(--edge)}
+.header img.left{max-width:100%;max-height:48px;object-fit:contain}
+.header img.right{width:64px;height:64px;border-radius:50%;object-fit:contain;justify-self:end;
+  box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.head-text{text-align:center}
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;background:#ede9fe;color:#4c1d95;
+  border:1px solid #ddd6fe;font-size:11px;font-weight:bold}
+.head-text h1{margin:8px 0 3px;color:var(--navy);font-size:clamp(19px,2.4vw,26px)}
+.head-text p{margin:0;color:var(--accent-dark);font-size:13px;font-weight:bold}
+
+.body{padding:22px 26px 10px}
+.lead{margin:0 0 16px;font-size:15px;line-height:1.6;color:#344054}
+
+.prereq{padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;margin-bottom:18px}
+.prereq.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+.prereq.warn{background:var(--warn-bg);border:1px solid #fed7aa;color:#9a3412}
+
+h2{margin:24px 0 10px;color:var(--navy);font-size:18px;border-left:5px solid var(--accent);padding-left:10px}
+
+table.res{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:8px}
+table.res th,table.res td{border:1px solid var(--edge);padding:7px 9px;text-align:center}
+table.res th{background:#f3e8ff;color:var(--accent-dark);font-size:12px}
+table.res td.l{text-align:left}
+
+.q{margin:0 0 16px;padding:14px 16px;border:1px solid var(--edge);border-radius:12px;background:#f8fafc}
+.q > p{margin:0 0 10px;font-size:14px;color:#344054;line-height:1.55;font-weight:bold}
+.opt{display:block;margin:6px 0;padding:9px 12px;border:1px solid var(--edge);border-radius:10px;
+  background:#fff;font-size:13px;cursor:pointer}
+.opt:hover{border-color:#c084fc}
+.opt input{margin-right:8px}
+.opt.correct{border-color:#86efac;background:var(--ok-bg)}
+.opt.incorrect{border-color:#fecaca;background:var(--bad-bg)}
+
+.match{display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:center;margin:8px 0}
+.match span{font-size:13px;color:#344054}
+.match select{padding:9px;border:1px solid var(--edge);border-radius:9px;font:inherit;background:#fff}
+.match select.correct{border-color:#86efac;background:var(--ok-bg)}
+.match select.incorrect{border-color:#fecaca;background:var(--bad-bg)}
+
+.q input[type=number]{width:190px;padding:9px;border:1px solid var(--edge);border-radius:8px;font:inherit}
+.q .unit{margin-left:8px;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:104px;padding:10px;border:1px solid var(--edge);border-radius:10px;
+  font:inherit;resize:vertical}
+.wordcount{font-size:11px;color:var(--muted);margin-top:4px}
+
+.fb{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+.fb.no{background:var(--warn-bg);border:1px solid #fed7aa;color:#9a3412}
+
+.msg{display:none;margin:12px 0;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.6}
+.msg.show{display:block}
+.msg.err{background:var(--bad-bg);border:1px solid #fecaca;color:#991b1b}
+.msg.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+.msg.warn{background:var(--warn-bg);border:1px solid #fed7aa;color:#9a3412}
+
+.cta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:16px 26px 22px}
+.hint{color:var(--muted);font-size:13px;max-width:600px;line-height:1.5}
+.btn{border:none;border-radius:12px;padding:13px 22px;background:var(--accent);color:#fff;
+  font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 8px 18px rgba(106,27,154,.24)}
+.btn:hover{background:var(--accent-dark)}
+.btn:disabled{background:#c4c9d2;box-shadow:none;cursor:not-allowed}
+
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:13px 24px;background:linear-gradient(90deg,var(--navy),#12335f);color:#fff;font-size:12px}
+.footer strong{color:var(--gold)}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <main class="card">
+
+    <header class="header">
+      <img class="left" src="logosalesiana.png" alt="Fundación Universitaria Salesiana">
+      <div class="head-text">
+        <span class="tag">Módulo 15</span>
+        <h1>Cuestionario integrador</h1>
+        <p>Comparación de las cuatro leyes empíricas</p>
+      </div>
+      <img class="right" src="ESE.png" alt="ESE — Entlein-Schutzvogel Educative">
+    </header>
+
+    <section class="body">
+      <p class="lead">
+        Hasta aquí analizó cada ley por separado. Este cuestionario evalúa si puede
+        <strong>distinguirlas entre sí</strong> y aplicarlas a situaciones nuevas.
+        Responda con base en los datos que usted registró.
+      </p>
+
+      <div class="prereq" id="prereq"></div>
+
+      <h2>Sus resultados en los cuatro casos</h2>
+      <table class="res">
+        <thead>
+          <tr><th>Caso</th><th>Ley</th><th>Constante obtenida</th><th>CV %</th><th>Puntaje</th></tr>
+        </thead>
+        <tbody id="resBody"></tbody>
+      </table>
+
+      <h2>Preguntas</h2>
+
+      <div class="q">
+        <p>1. Asocie cada dispositivo con la ley que describe su comportamiento.</p>
+        <div class="match">
+          <span>Ventilador artificial: se modifica la presión y responde el volumen.</span>
+          <select id="m1">
+            <option value="">Seleccione…</option>
+            <option value="boyle">Ley de Boyle</option>
+            <option value="charles">Ley de Charles</option>
+            <option value="gaylussac">Ley de Gay-Lussac</option>
+            <option value="avogadro">Ley de Avogadro</option>
+          </select>
+        </div>
+        <div class="match">
+          <span>Autoclave: la lata sellada se calienta y su volumen no puede cambiar.</span>
+          <select id="m2">
+            <option value="">Seleccione…</option>
+            <option value="boyle">Ley de Boyle</option>
+            <option value="charles">Ley de Charles</option>
+            <option value="gaylussac">Ley de Gay-Lussac</option>
+            <option value="avogadro">Ley de Avogadro</option>
+          </select>
+        </div>
+        <div class="match">
+          <span>Cámara de estabilidad: la bolsa flexible se calienta y mantiene la presión.</span>
+          <select id="m3">
+            <option value="">Seleccione…</option>
+            <option value="boyle">Ley de Boyle</option>
+            <option value="charles">Ley de Charles</option>
+            <option value="gaylussac">Ley de Gay-Lussac</option>
+            <option value="avogadro">Ley de Avogadro</option>
+          </select>
+        </div>
+        <div class="match">
+          <span>Ensayo gasométrico: se pesa más muestra y se recoge más gas.</span>
+          <select id="m4">
+            <option value="">Seleccione…</option>
+            <option value="boyle">Ley de Boyle</option>
+            <option value="charles">Ley de Charles</option>
+            <option value="gaylussac">Ley de Gay-Lussac</option>
+            <option value="avogadro">Ley de Avogadro</option>
+          </select>
+        </div>
+        <div class="fb" id="fb1"></div>
+      </div>
+
+      <div class="q">
+        <p>2. Sus datos del ventilador forman una curva, no una recta. ¿Qué debe graficar para obtener una línea recta?</p>
+        <label class="opt" data-v="A"><input type="radio" name="q2" value="A"> P en el eje vertical frente a 1/V en el eje horizontal</label>
+        <label class="opt" data-v="B"><input type="radio" name="q2" value="B"> V en el eje vertical frente a P en el eje horizontal</label>
+        <label class="opt" data-v="C"><input type="radio" name="q2" value="C"> P en el eje vertical frente a V² en el eje horizontal</label>
+        <label class="opt" data-v="D"><input type="radio" name="q2" value="D"> Los datos de una relación inversa no pueden linealizarse</label>
+        <div class="fb" id="fb2"></div>
+      </div>
+
+      <div class="q">
+        <p>3. En la gráfica de Charles, si prolonga la recta hacia temperaturas cada vez menores, el volumen tiende a cero. ¿A qué temperatura ocurre eso y qué significa?</p>
+        <label class="opt" data-v="A"><input type="radio" name="q3" value="A"> A 0 °C, porque es el punto de congelación del agua</label>
+        <label class="opt" data-v="B"><input type="radio" name="q3" value="B"> A −273,15 °C: es el cero absoluto, un límite teórico que ningún gas real alcanza</label>
+        <label class="opt" data-v="C"><input type="radio" name="q3" value="C"> A −100 °C, temperatura a la que todos los gases se licúan</label>
+        <label class="opt" data-v="D"><input type="radio" name="q3" value="D"> No ocurre a ninguna temperatura: la recta nunca corta el eje</label>
+        <div class="fb" id="fb3"></div>
+      </div>
+
+      <div class="q">
+        <p>4. Una ampolla sellada contiene 3,0 mL de aire a 20 °C y 760 mmHg. Se esteriliza en autoclave hasta 121 °C.
+           Considerando que el vidrio no se deforma, ¿qué presión soportará la ampolla?</p>
+        <input type="number" id="q4" step="any" placeholder="Escriba el valor">
+        <span class="unit">mmHg</span>
+        <div class="fb" id="fb4"></div>
+      </div>
+
+      <div class="q">
+        <p>5. Un frasco rígido de 500 mL se llena con 0,020 mol de un gas. Si se añaden otros 0,020 mol
+           manteniendo la temperatura, ¿qué ocurre y por qué la ley de Avogadro no basta para responder?</p>
+        <label class="opt" data-v="A"><input type="radio" name="q5" value="A"> El volumen se duplica a 1 000 mL, según la ley de Avogadro</label>
+        <label class="opt" data-v="B"><input type="radio" name="q5" value="B"> El volumen no puede cambiar: lo que se duplica es la presión, porque el frasco es rígido</label>
+        <label class="opt" data-v="C"><input type="radio" name="q5" value="C"> No ocurre nada: añadir gas no modifica ninguna variable</label>
+        <label class="opt" data-v="D"><input type="radio" name="q5" value="D"> La temperatura aumenta al doble para compensar</label>
+        <div class="fb" id="fb5"></div>
+      </div>
+
+      <div class="q">
+        <p>6. Reflexión profesional. Elija <strong>uno</strong> de los cuatro casos y explique qué decisión
+           concreta tomaría usted como regente de farmacia a partir de los datos que obtuvo. Mencione la ley,
+           al menos un valor numérico de su tabla y la consecuencia práctica de ignorarla.</p>
+        <textarea id="q6" placeholder="Mínimo 60 palabras."></textarea>
+        <div class="wordcount" id="wc">0 palabras</div>
+      </div>
+
+      <div class="msg" id="feedback"></div>
+    </section>
+
+    <div class="cta-row">
+      <div class="hint" id="hint">Responda las seis preguntas para habilitar el avance.</div>
+      <button class="btn" type="button" id="nextBtn" disabled>Calificar y continuar</button>
+    </div>
+
+    <footer class="footer">
+      <div><strong>ESE — Entlein-Schutzvogel Educative</strong></div>
+      <div>Diseño y desarrollo: Sergio Andrés Patiño Martínez</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const MODULE_ID = "14-cuestionario";
+const NEXT_MODULE = "LAB2-15-INFORME-FINAL.html";
+const STORE_KEY = "lab2_cuestionario";
+const MIN_WORDS = 60;
+const TOL = 0.05;
+
+const CASOS = [
+  {key:"lab2_boyle",      caso:"Ventilador artificial",  ley:"Boyle"},
+  {key:"lab2_gaylussac",  caso:"Autoclave",              ley:"Gay-Lussac"},
+  {key:"lab2_charles",    caso:"Cámara de estabilidad",  ley:"Charles"},
+  {key:"lab2_avogadro",   caso:"Ensayo gasométrico",     ley:"Avogadro"}
+];
+
+const RESPUESTA_Q4 = 760 * (121 + 273.15) / (20 + 273.15);
+
+const CORRECTAS = {
+  m1:"boyle", m2:"gaylussac", m3:"charles", m4:"avogadro",
+  q2:"A", q3:"B", q5:"B"
+};
+
+function safeParse(v){
+  try{ return JSON.parse(v); }catch(e){ return null; }
+}
+
+/* ---------- recuperación de los cuatro casos ---------- */
+const registros = {};
+let disponibles = 0;
+
+CASOS.forEach(c=>{
+  const r = safeParse(localStorage.getItem(c.key));
+  registros[c.key] = r;
+  if(r && r.completado) disponibles++;
+});
+
+const prereq = document.getElementById("prereq");
+if(disponibles === CASOS.length){
+  prereq.className = "prereq ok";
+  prereq.innerHTML = "<strong>✔ Los cuatro casos están registrados.</strong> " +
+    "Puede responder citando los valores que obtuvo en cada simulador.";
+}else{
+  prereq.className = "prereq warn";
+  prereq.innerHTML = "<strong>Atención:</strong> se encontraron " + disponibles + " de " +
+    CASOS.length + " casos registrados en este navegador. Puede responder, pero conviene " +
+    "completar primero los simuladores faltantes.";
+}
+
+const resBody = document.getElementById("resBody");
+CASOS.forEach(c=>{
+  const r = registros[c.key];
+  const tr = document.createElement("tr");
+  if(r && r.constante){
+    tr.innerHTML =
+      '<td class="l">'+c.caso+'</td><td>'+c.ley+'</td>' +
+      '<td>'+r.constante.promedio+' '+r.constante.unidad+'</td>' +
+      '<td>'+r.constante.cv+' %</td>' +
+      '<td>'+(r.evaluacion ? r.evaluacion.total : "—")+' / 100</td>';
+  }else{
+    tr.innerHTML = '<td class="l">'+c.caso+'</td><td>'+c.ley+'</td>' +
+      '<td colspan="3" style="color:#9a3412">Sin registro en este navegador</td>';
+  }
+  resBody.appendChild(tr);
+});
+
+/* ---------- interacción ---------- */
+const el = id => document.getElementById(id);
+const q6 = el("q6");
+const wc = el("wc");
+const nextBtn = el("nextBtn");
+const hint = el("hint");
+
+function palabras(t){ return t.trim().split(/\s+/).filter(Boolean).length; }
+function radio(n){
+  const r = document.querySelector('input[name="'+n+'"]:checked');
+  return r ? r.value : "";
+}
+
+q6.addEventListener("input", ()=>{
+  wc.textContent = palabras(q6.value) + " palabras (mínimo " + MIN_WORDS + ")";
+  estado();
+});
+
+document.querySelectorAll('input[type=radio], select, #q4').forEach(x=>{
+  x.addEventListener("change", estado);
+  x.addEventListener("input", estado);
+});
+
+function completo(){
+  return ["m1","m2","m3","m4"].every(id => el(id).value !== "") &&
+         radio("q2") !== "" && radio("q3") !== "" && radio("q5") !== "" &&
+         Number.isFinite(parseFloat(el("q4").value)) &&
+         palabras(q6.value) >= MIN_WORDS;
+}
+
+function estado(){
+  const listo = completo();
+  nextBtn.disabled = !listo;
+  hint.textContent = listo
+    ? "Al calificar se guardarán sus respuestas para el informe final."
+    : "Responda las seis preguntas para habilitar el avance.";
+}
+
+function marcarRadio(name, correcta){
+  document.querySelectorAll('input[name="'+name+'"]').forEach(i=>{
+    const l = i.closest(".opt");
+    l.classList.remove("correct","incorrect");
+    if(i.value === correcta) l.classList.add("correct");
+    if(i.checked && i.value !== correcta) l.classList.add("incorrect");
+  });
+}
+
+function fb(id, bien, texto){
+  const box = el(id);
+  box.className = "fb show " + (bien ? "ok" : "no");
+  box.innerHTML = "<strong>" + (bien ? "Correcto." : "Revise este punto.") + "</strong> " + texto;
+}
+
+nextBtn.addEventListener("click", ()=>{
+  const asoc = ["m1","m2","m3","m4"];
+  let aciertosAsoc = 0;
+
+  asoc.forEach(id=>{
+    const bien = el(id).value === CORRECTAS[id];
+    el(id).classList.remove("correct","incorrect");
+    el(id).classList.add(bien ? "correct" : "incorrect");
+    if(bien) aciertosAsoc++;
+  });
+
+  fb("fb1", aciertosAsoc === 4,
+    aciertosAsoc === 4
+      ? "Las cuatro asociaciones son correctas. La clave está en identificar qué variable se mantiene fija en cada dispositivo."
+      : "Acertó " + aciertosAsoc + " de 4. Pregúntese siempre qué magnitud no puede cambiar: si el recipiente es rígido el volumen es fijo; si es flexible, lo fijo es la presión.");
+
+  const okQ2 = radio("q2") === CORRECTAS.q2;
+  marcarRadio("q2", CORRECTAS.q2);
+  fb("fb2", okQ2,
+    okQ2 ? "Al graficar P frente a 1/V la relación inversa se convierte en una recta cuya pendiente es la constante P·V."
+         : "Como P·V = k, entonces P = k·(1/V). Al usar 1/V como variable horizontal, la expresión toma la forma de una recta que pasa por el origen.");
+
+  const okQ3 = radio("q3") === CORRECTAS.q3;
+  marcarRadio("q3", CORRECTAS.q3);
+  fb("fb3", okQ3,
+    okQ3 ? "El cero absoluto es una extrapolación: mucho antes de alcanzarlo cualquier gas real se licúa o solidifica."
+         : "La recta de Charles extrapolada corta el eje de temperatura en −273,15 °C. Es el cero absoluto: un límite teórico, no un estado alcanzable.");
+
+  const pred = parseFloat(el("q4").value);
+  const okQ4 = Number.isFinite(pred) && Math.abs(pred - RESPUESTA_Q4)/RESPUESTA_Q4 <= TOL;
+  fb("fb4", okQ4,
+    okQ4 ? "Correcto: la ampolla soportará cerca de " + RESPUESTA_Q4.toFixed(0) + " mmHg, es decir, más de 1,3 atmósferas."
+         : "El volumen no cambia, de modo que aplica Gay-Lussac: P₂ = P₁ · T₂/T₁, con las temperaturas en Kelvin (394,15 K y 293,15 K). El resultado es cercano a " + RESPUESTA_Q4.toFixed(0) + " mmHg.");
+
+  const okQ5 = radio("q5") === CORRECTAS.q5;
+  marcarRadio("q5", CORRECTAS.q5);
+  fb("fb5", okQ5,
+    okQ5 ? "Exacto: la ley de Avogadro exige presión constante. Si el recipiente es rígido, el volumen no puede responder y quien responde es la presión."
+         : "Cada ley empírica solo vale bajo sus condiciones. La de Avogadro supone presión y temperatura constantes; en un frasco rígido el volumen está impedido y la respuesta se traslada a la presión.");
+
+  const okQ6 = palabras(q6.value) >= MIN_WORDS;
+
+  const puntos = {
+    asociacion: aciertosAsoc * 5,        /* 20 */
+    linealizacion: okQ2 ? 15 : 0,
+    ceroAbsoluto: okQ3 ? 15 : 0,
+    calculo: okQ4 ? 20 : 0,
+    limiteDeLaLey: okQ5 ? 15 : 0,
+    reflexion: okQ6 ? 15 : 0
+  };
+  puntos.total = puntos.asociacion + puntos.linealizacion + puntos.ceroAbsoluto +
+                 puntos.calculo + puntos.limiteDeLaLey + puntos.reflexion;
+
+  const box = el("feedback");
+  const tipo = puntos.total >= 85 ? "ok" : (puntos.total >= 60 ? "warn" : "err");
+  box.className = "msg show " + tipo;
+  box.innerHTML = "<strong>Resultado del cuestionario: " + puntos.total + " / 100</strong><br>" +
+    "Asociación de leyes: " + puntos.asociacion + "/20 · Linealización: " + puntos.linealizacion +
+    "/15 · Cero absoluto: " + puntos.ceroAbsoluto + "/15 · Cálculo aplicado: " + puntos.calculo +
+    "/20 · Límite de validez: " + puntos.limiteDeLaLey + "/15 · Reflexión: " + puntos.reflexion + "/15";
+
+  const registro = {
+    moduleId: MODULE_ID,
+    modulo: "Cuestionario integrador de las leyes de los gases",
+    fechaGuardado: new Date().toISOString(),
+    casosDisponibles: disponibles,
+    respuestas: {
+      asociacion: {m1:el("m1").value, m2:el("m2").value, m3:el("m3").value, m4:el("m4").value},
+      linealizacion: radio("q2"),
+      ceroAbsoluto: radio("q3"),
+      calculo: pred,
+      calculoEsperado: Number(RESPUESTA_Q4.toFixed(1)),
+      limiteDeLaLey: radio("q5"),
+      reflexion: q6.value.trim()
+    },
+    aciertos: {asociacion:aciertosAsoc, q2:okQ2, q3:okQ3, q4:okQ4, q5:okQ5},
+    evaluacion: puntos,
+    completado: true
+  };
+
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(registro));
+    localStorage.setItem("lab2_bridge_"+MODULE_ID,
+      JSON.stringify({completado:true, fecha:new Date().toISOString()}));
+  }catch(error){
+    console.warn("No fue posible guardar el cuestionario.", error);
+  }
+
+  box.scrollIntoView({behavior:"smooth", block:"center"});
+
+  setTimeout(()=>{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:"MODULE_COMPLETED", moduleId:MODULE_ID}, "*");
+    }else{
+      window.location.href = NEXT_MODULE;
+    }
+  }, 2600);
+});
+
+/* recuperación */
+(function restaurar(){
+  const g = safeParse(localStorage.getItem(STORE_KEY));
+  if(!g || !g.respuestas) return;
+  const r = g.respuestas;
+  if(r.asociacion){
+    ["m1","m2","m3","m4"].forEach(id=>{ if(r.asociacion[id]) el(id).value = r.asociacion[id]; });
+  }
+  [["q2",r.linealizacion],["q3",r.ceroAbsoluto],["q5",r.limiteDeLaLey]].forEach(([n,v])=>{
+    const i = document.querySelector('input[name="'+n+'"][value="'+v+'"]');
+    if(i) i.checked = true;
+  });
+  if(Number.isFinite(r.calculo)) el("q4").value = r.calculo;
+  if(r.reflexion){
+    q6.value = r.reflexion;
+    wc.textContent = palabras(q6.value) + " palabras (mínimo " + MIN_WORDS + ")";
+  }
+  estado();
+})();
+
+estado();
+</script>
+</body>
+</html>

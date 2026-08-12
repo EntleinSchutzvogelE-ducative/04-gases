@@ -1,0 +1,66 @@
+LABORATORIO VIRTUAL — LEYES EMPÍRICAS DE LOS GASES
+Química General · Tecnología en Regencia de Farmacia (virtual)
+Fundación Universitaria Salesiana · ESE — Entlein-Schutzvogel Educative
+
+-------------------------------------------------------------------
+EJECUTAR: abrir LAB2-00-MAIN.html en el navegador.
+-------------------------------------------------------------------
+
+Todos los archivos deben permanecer en la misma carpeta. El laboratorio
+funciona sin conexión a internet: no usa librerías externas (la gráfica de
+dispersión está dibujada con canvas nativo, no con Chart.js).
+
+RUTA DE 16 MÓDULOS
+  01  LAB2-00-PRELABORATORIO.html      Identificación + diagnóstico por competencias
+  02  LAB2-01-PORTADA.html             Presentación de la práctica
+  03  LAB2-02-INTRODUCCION.html        Proporcionalidad y escalas de temperatura
+  04  LAB2-03-SEGURIDAD.html           Gases y equipos a presión
+  05  LAB2-04-FUNDAMENTO.html          Las cuatro leyes empíricas
+  06  LAB2-05-INSTRUCCIONES.html       Cómo operar los simuladores
+  07  LAB2-06-CONTEXTO-VENTILADOR.html Situación problémica 1
+  08  LAB2-07-BOYLE.html               Simulador P–V + análisis
+  09  LAB2-08-CONTEXTO-AUTOCLAVE.html  Situación problémica 2
+  10  LAB2-09-GAY-LUSSAC.html          Simulador P–T + análisis
+  11  LAB2-10-CONTEXTO-ESTABILIDAD.html Situación problémica 3
+  12  LAB2-11-CHARLES.html             Simulador V–T + análisis
+  13  LAB2-12-CONTEXTO-GASOMETRIA.html Situación problémica 4
+  14  LAB2-13-AVOGADRO.html            Simulador V–n + análisis
+  15  LAB2-14-CUESTIONARIO.html        Cuestionario integrador
+  16  LAB2-15-INFORME-FINAL.html       Informe con PDF
+
+Cada módulo se desbloquea al completar el anterior. El progreso se guarda
+en localStorage del navegador; el botón «Reiniciar» del encabezado borra
+todas las claves que empiezan por "lab2".
+
+CLAVES DE ALMACENAMIENTO
+  lab2_main_v1.state / .current / .started   progreso del MAIN
+  lab2_identificacion                        datos del estudiante
+  lab2_prelaboratorio_actual / _historial    diagnóstico inicial
+  lab2_boyle / _gaylussac / _charles / _avogadro   datos y análisis de cada caso
+  lab2_cuestionario                          cuestionario integrador
+  lab2_informe_final                         informe
+  lab2_bridge_<idModulo>                     respaldo de avance
+
+MODELOS FÍSICOS DE LOS SIMULADORES
+  Boyle       P·V = 3800 mmHg·L     (5,00 L a 760 mmHg; P de 300 a 2000 mmHg)
+  Gay-Lussac  P/T = 2,5925 mmHg/K   (760 mmHg a 20 °C; T de 20 a 140 °C)
+  Charles     V/T = 0,071903 mL/K   (20,00 mL a 5 °C; T de 5 a 60 °C)
+  Avogadro    V/n = 22 400 mL/mol   (masa de NaHCO3 de 0,10 a 2,00 g; M = 84,01 g/mol)
+
+Cada simulador exige 8 puntos válidos repartidos en al menos el 60 % del
+rango, valida cada lectura contra el modelo con tolerancia del 2 %, calcula
+la constante fila por fila y reporta su coeficiente de variación.
+
+PUNTAJE
+  Cuatro casos              4 × 100 = 400
+  Cuestionario integrador           100
+  Total                             500
+
+Cambios respecto al simulador original «Estados de agregación»:
+  - Se retiró el módulo de caída libre.
+  - Se activaron los módulos de Charles y Avogadro con situación problémica propia.
+  - Se eliminó la dependencia de Chart.js por CDN.
+  - Se sustituyó la captura de pantalla manual por registro persistente y
+    autoevaluado; el informe final recupera todo automáticamente.
+
+Diseño y desarrollo: Sergio Andrés Patiño Martínez

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caso 1 — Leyes empíricas de los gases</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root{
+  --bg:#eef2f3;
+  --panel:#ffffff;
+  --ink:#101828;
+  --muted:#5f6b7a;
+  --edge:#d8dee8;
+  --accent:#6A1B9A;
+  --accent-dark:#4A148C;
+  --navy:#071f3d;
+  --gold:#f3d58a;
+  --ok:#2e7d32;
+  --ok-bg:#ecfdf3;
+  --warn:#ef6c00;
+  --warn-bg:#fff7ed;
+  --bad:#c62828;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(106,27,154,.10), transparent 32%),
+    linear-gradient(135deg,#eef2f3 0%,#f8fafc 100%);
+  color:var(--ink);
+}
+
+.wrap{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:20px;
+}
+
+.card{
+  width:min(1120px,96vw);
+  background:var(--panel);
+  border:1px solid var(--edge);
+  border-radius:20px;
+  box-shadow:0 16px 40px rgba(15,23,42,.14);
+  overflow:hidden;
+}
+
+.header{
+  display:grid;
+  grid-template-columns:150px minmax(0,1fr) 90px;
+  align-items:center;
+  gap:16px;
+  padding:16px 24px;
+  background:linear-gradient(90deg,#fff,#f8fafc);
+  border-bottom:1px solid var(--edge);
+}
+
+.header img.left{max-width:100%;max-height:52px;object-fit:contain}
+.header img.right{width:70px;height:70px;border-radius:50%;object-fit:contain;box-shadow:0 4px 12px rgba(0,0,0,.14);justify-self:end}
+
+.head-text{text-align:center}
+
+.tag{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:999px;
+  background:#ede9fe;
+  color:#4c1d95;
+  border:1px solid #ddd6fe;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.head-text h1{
+  margin:9px 0 3px;
+  color:var(--navy);
+  font-size:clamp(21px,2.6vw,28px);
+  line-height:1.15;
+}
+
+.head-text p{margin:0;color:var(--accent-dark);font-size:14px;font-weight:bold}
+
+.body{padding:26px 30px 12px}
+
+.lead{
+  margin:0 0 20px;
+  font-size:16px;
+  line-height:1.6;
+  color:#344054;
+}
+
+h2{
+  margin:24px 0 10px;
+  color:var(--navy);
+  font-size:19px;
+  border-left:5px solid var(--accent);
+  padding-left:10px;
+}
+
+h3{margin:16px 0 6px;color:var(--accent-dark);font-size:15px}
+
+p{line-height:1.6;color:#344054;margin:0 0 12px}
+
+ul,ol{margin:8px 0 14px 20px;padding:0}
+li{margin:6px 0;line-height:1.55;color:#344054}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+.panel{
+  border:1px solid var(--edge);
+  border-radius:14px;
+  padding:16px 18px;
+  background:#f8fafc;
+}
+
+.panel h3{margin-top:0}
+
+.figure{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.figure img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--edge);background:#fff}
+.caption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--edge);padding:8px 10px;text-align:left}
+th{background:#f3e8ff;color:var(--accent-dark)}
+td.c,th.c{text-align:center}
+
+.callout{
+  border:1px solid #ddd6fe;
+  border-left:5px solid var(--accent);
+  background:#faf5ff;
+  border-radius:12px;
+  padding:14px 16px;
+  margin:16px 0;
+}
+
+.callout.warn{border-color:#fed7aa;border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.ok{border-color:#86efac;border-left-color:var(--ok);background:var(--ok-bg)}
+.callout p:last-child{margin-bottom:0}
+
+.formula{
+  display:block;
+  text-align:center;
+  font-size:19px;
+  color:var(--navy);
+  background:#f8fafc;
+  border:1px dashed var(--edge);
+  border-radius:10px;
+  padding:12px;
+  margin:10px 0 14px;
+}
+
+.cta-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  padding:18px 30px 26px;
+}
+
+.hint{color:var(--muted);font-size:13px;max-width:640px;line-height:1.5}
+
+.btn{
+  border:none;
+  border-radius:12px;
+  padding:13px 22px;
+  background:var(--accent);
+  color:#fff;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 8px 18px rgba(106,27,154,.24);
+}
+
+.btn:hover{background:var(--accent-dark)}
+.btn:disabled{background:#c4c9d2;box-shadow:none;cursor:not-allowed}
+
+.footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  padding:14px 26px;
+  background:linear-gradient(90deg,var(--navy),#12335f);
+  color:#fff;
+  font-size:12px;
+}
+
+.footer strong{color:var(--gold)}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <main class="card">
+
+    <header class="header">
+      <img class="left" src="logosalesiana.png" alt="Fundación Universitaria Salesiana">
+      <div class="head-text">
+        <span class="tag">Situación problémica 1</span>
+        <h1>Ventilador artificial</h1>
+        <p>Relación entre presión y volumen a temperatura constante</p>
+      </div>
+      <img class="right" src="ESE.png" alt="ESE — Entlein-Schutzvogel Educative">
+    </header>
+
+    <section class="body">
+
+      <p class="lead">
+        Un ventilador introduce aire en los pulmones cuando el paciente no puede hacerlo
+        por sí mismo. El equipo regula la <strong>presión</strong> dentro de una cámara de
+        compresión y, con ello, determina el <strong>volumen</strong> de aire que administra
+        en cada ciclo respiratorio.
+      </p>
+
+      <div class="grid2">
+        <div class="panel">
+          <h3>Escenario</h3>
+          <p>
+            Usted apoya al equipo de terapia respiratoria en la verificación de un ventilador
+            antes de conectarlo a un paciente pediátrico. El fabricante afirma que la cámara
+            de compresión se comporta como un gas ideal a temperatura corporal constante.
+          </p>
+          <p>
+            El servicio necesita saber <strong>cómo cambia el volumen administrado cuando se
+            modifica la presión de trabajo</strong>, para configurar el equipo sin superar los
+            límites de seguridad.
+          </p>
+
+          <h3>Su tarea</h3>
+          <ul>
+            <li>Registrar ocho pares presión–volumen a lo largo del rango del equipo.</li>
+            <li>Determinar el tipo de relación entre las dos variables.</li>
+            <li>Predecir el volumen que se administraría a una presión no ensayada.</li>
+          </ul>
+        </div>
+
+        <div class="panel figure">
+          <img src="ventilador.png" alt="Esquema de un ventilador artificial">
+          <div class="caption">Ventilador artificial de cuidados intensivos (esquema ilustrativo)</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p>
+          <strong>Condiciones del ensayo.</strong> Temperatura constante (37 °C) y cantidad
+          de aire constante dentro de la cámara. Solo se modifica la presión.
+          Presión de referencia: 760 mmHg, a la cual la cámara contiene 5,00 L.
+        </p>
+      </div>
+
+      <div class="callout warn">
+        <p>
+          <strong>Contexto clínico.</strong> Una presión inspiratoria excesiva puede producir
+          barotrauma. Al final del caso deberá indicar hacia qué extremo del rango conviene
+          trabajar y por qué.
+        </p>
+      </div>
+    
+    </section>
+
+    <div class="cta-row">
+      <div class="hint">En el simulador podrá mover la presión y observar la respuesta del volumen.</div>
+      <button class="btn" type="button" id="nextBtn">Abrir el simulador</button>
+    </div>
+
+    <footer class="footer">
+      <div><strong>ESE — Entlein-Schutzvogel Educative</strong></div>
+      <div>Diseño y desarrollo: Sergio Andrés Patiño Martínez</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const MODULE_ID = "06-contexto-ventilador";
+const NEXT_MODULE = "LAB2-07-BOYLE.html";
+
+function completar(){
+  try{
+    localStorage.setItem("lab2_bridge_"+MODULE_ID,
+      JSON.stringify({completado:true,fecha:new Date().toISOString()}));
+  }catch(error){
+    console.warn("No fue posible guardar el avance.",error);
+  }
+
+  if(window.parent && window.parent!==window){
+    window.parent.postMessage({type:"MODULE_COMPLETED",moduleId:MODULE_ID},"*");
+  }else{
+    window.location.href=NEXT_MODULE;
+  }
+}
+
+document.getElementById("nextBtn").addEventListener("click",completar);
+</script>
+</body>
+</html>
